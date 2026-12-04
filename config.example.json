@@ -1,0 +1,396 @@
+{
+  "_comentario": "PLANTILLA: copia a config.json y pon tus cantidades reales. config.json NO se sube a git.",
+  "weather": {
+    "city": "Madrid",
+    "region": "Madrid · España",
+    "lat": 40.4168,
+    "lon": -3.7038
+  },
+  "holdings": [
+    {
+      "id": "ETH",
+      "ticker": "ETH",
+      "name": "Ethereum",
+      "category": "cripto",
+      "currency": "EUR",
+      "qty": 1,
+      "entryPrice": null,
+      "meta": "Cripto Principal",
+      "source": {
+        "type": "coingecko",
+        "id": "ethereum",
+        "vs": "eur"
+      },
+      "targetWeightPct": null
+    },
+    {
+      "id": "SMH",
+      "ticker": "SMH",
+      "name": "VanEck Semiconductor UCITS (Milán)",
+      "category": "renta_variable",
+      "currency": "EUR",
+      "qty": 1,
+      "entryPrice": null,
+      "meta": "ISIN IE00BMC38736 · Borsa Italiana",
+      "source": {
+        "type": "yahoo",
+        "symbol": "SMH.MI"
+      },
+      "targetWeightPct": null
+    },
+    {
+      "id": "ENR",
+      "ticker": "ENR",
+      "name": "Siemens Energy (Xetra)",
+      "category": "renta_variable",
+      "currency": "EUR",
+      "qty": 1,
+      "entryPrice": null,
+      "meta": "Siemens Energy · Xetra",
+      "source": {
+        "type": "yahoo",
+        "symbol": "ENR.DE"
+      },
+      "targetWeightPct": null
+    },
+    {
+      "id": "BTC",
+      "ticker": "BTC",
+      "name": "Bitcoin",
+      "category": "cripto",
+      "currency": "EUR",
+      "qty": 1,
+      "entryPrice": null,
+      "meta": "Cripto Reserva",
+      "source": {
+        "type": "coingecko",
+        "id": "bitcoin",
+        "vs": "eur"
+      },
+      "targetWeightPct": null
+    },
+    {
+      "id": "CCJ",
+      "ticker": "CCJ",
+      "name": "Cameco Corp (NYSE)",
+      "category": "renta_variable",
+      "currency": "USD",
+      "qty": 1,
+      "entryPrice": null,
+      "meta": "ISIN CA13321L1085 · Uranio / Nuclear",
+      "source": {
+        "type": "yahoo",
+        "symbol": "CCJ"
+      },
+      "targetWeightPct": null
+    },
+    {
+      "id": "AMZN_BOND",
+      "ticker": "AMZN 4.7%",
+      "name": "Bono Amazon 4,7% USD",
+      "category": "renta_fija",
+      "currency": "USD",
+      "qty": 100,
+      "entryPrice": 1,
+      "meta": "100$ nominal · Cupón 4,70$/año · Riesgo FX",
+      "isBond": true,
+      "couponPct": 4.7,
+      "source": {
+        "type": "par"
+      },
+      "targetWeightPct": null
+    },
+    {
+      "id": "NEE_BOND",
+      "ticker": "NEE 4.9%",
+      "name": "Bono NextEra Energy 4,9% USD",
+      "category": "renta_fija",
+      "currency": "USD",
+      "qty": 100,
+      "entryPrice": 1,
+      "meta": "100$ nominal · Cupón 4,90$/año · Riesgo FX",
+      "isBond": true,
+      "couponPct": 4.9,
+      "source": {
+        "type": "par"
+      },
+      "targetWeightPct": null
+    },
+    {
+      "id": "LTC",
+      "ticker": "LTC",
+      "name": "Litecoin",
+      "category": "cripto",
+      "currency": "USD",
+      "qty": 1,
+      "entryPrice": null,
+      "meta": "Posición menor",
+      "source": {
+        "type": "coingecko",
+        "id": "litecoin",
+        "vs": "usd"
+      },
+      "targetWeightPct": null
+    },
+    {
+      "id": "TRB",
+      "ticker": "TRB",
+      "name": "Tellor",
+      "category": "cripto",
+      "currency": "USD",
+      "qty": 1,
+      "entryPrice": null,
+      "meta": "Posición menor · Alta volatilidad",
+      "source": {
+        "type": "coingecko",
+        "id": "tellor",
+        "vs": "usd"
+      },
+      "targetWeightPct": null
+    },
+    {
+      "id": "DOT",
+      "ticker": "DOT",
+      "name": "Polkadot",
+      "category": "cripto",
+      "currency": "USD",
+      "qty": 1,
+      "entryPrice": null,
+      "meta": "Posición menor",
+      "source": {
+        "type": "coingecko",
+        "id": "polkadot",
+        "vs": "usd"
+      },
+      "targetWeightPct": null
+    }
+  ],
+  "manual": {
+    "_comentario": "Datos SIN fuente gratuita fiable: actualízalos a mano cuando cambien. La app los marca como 'manual'.",
+    "asOf": "2026-12-01",
+    "ecbDepositPct": 2.25,
+    "fedFundsRange": "3,75%",
+    "uraniumU3O8": {
+      "price": 82.5,
+      "change24h": 0,
+      "spark": [
+        82.5,
+        82.5,
+        82.5,
+        82.5,
+        82.5,
+        82.5,
+        82.5
+      ]
+    }
+  },
+  "rules": {
+    "_comentario": "Reglas del veredicto (transparentes y auditables). No es asesoramiento financiero.",
+    "maxSingleAssetWeightPct": 30,
+    "maxCryptoClassWeightPct": 50,
+    "minorPositionWeightPct": 2,
+    "targetTolerancePct": 3,
+    "deepLossPct": -15,
+    "bigMove24hPct": 4,
+    "bigMove7dPct": 10,
+    "fxWarnEurUsd": 1.14,
+    "rotationSimulationPct": 20
+  },
+  "news": {
+    "maxPerModule": 8,
+    "maxAgeDays": 4,
+    "feeds": {
+      "economia": [
+        {
+          "name": "Europa Press Política",
+          "url": "https://www.europapress.es/rss/rss.aspx?ch=66",
+          "scope": "ES_UE",
+          "subcat": "Política España [Prioridad]"
+        },
+        {
+          "name": "El País España",
+          "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/espana/portada",
+          "scope": "ES_UE",
+          "subcat": "Política España [Prioridad]"
+        },
+        {
+          "name": "Cinco Días",
+          "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/portada",
+          "scope": "ES_UE",
+          "subcat": "Economía España"
+        },
+        {
+          "name": "Expansión",
+          "url": "https://e00-expansion.uecdn.es/rss/portada.xml",
+          "scope": "ES_UE",
+          "subcat": "Economía España"
+        },
+        {
+          "name": "BBC Business",
+          "url": "http://feeds.bbci.co.uk/news/business/rss.xml",
+          "scope": "GLOBAL",
+          "subcat": "Mercados Globales"
+        },
+        {
+          "name": "Cointelegraph",
+          "url": "https://cointelegraph.com/rss",
+          "scope": "GLOBAL",
+          "subcat": "Cripto y Regulación"
+        }
+      ],
+      "tecnologia": [
+        {
+          "name": "Xataka",
+          "url": "https://www.xataka.com/feedburner.xml",
+          "scope": "ES_UE",
+          "subcat": "Tecnología ES",
+          "include": "\\bia\\b|inteligencia artificial|\\bai\\b|nvidia|chip|procesador|gpu|\\bram\\b|ddr|memoria|ssd|semiconduct|smartphone|móvil|apple|samsung|google|microsoft|openai|intel|amd|tsmc|nuclear|satélite|robot|ordenador|portátil|tarjeta gráfica"
+        },
+        {
+          "name": "Hipertextual",
+          "url": "https://hipertextual.com/feed",
+          "scope": "ES_UE",
+          "subcat": "Tecnología ES",
+          "include": "\\bia\\b|inteligencia artificial|\\bai\\b|nvidia|chip|procesador|gpu|\\bram\\b|ddr|memoria|ssd|semiconduct|smartphone|móvil|apple|samsung|google|microsoft|openai|intel|amd|tsmc|nuclear|satélite|robot|ordenador|portátil|tarjeta gráfica"
+        },
+        {
+          "name": "Ars Technica",
+          "url": "https://feeds.arstechnica.com/arstechnica/index",
+          "scope": "GLOBAL",
+          "subcat": "Big Tech & IA"
+        },
+        {
+          "name": "Tom's Hardware",
+          "url": "https://www.tomshardware.com/feeds/all",
+          "scope": "GLOBAL",
+          "subcat": "Componentes"
+        }
+      ],
+      "diseno": [
+        {
+          "name": "Creative Bloq",
+          "url": "https://www.creativebloq.com/feed",
+          "scope": "GLOBAL",
+          "subcat": "Diseño & Software",
+          "include": "adobe|affinity|figma|canva|photoshop|illustrator|typograph|font|logo|brand|graphic|design|ux\\b|ui\\b|colou?r|poster|illustration"
+        },
+        {
+          "name": "Creative Boom",
+          "url": "https://www.creativeboom.com/feed/",
+          "scope": "GLOBAL",
+          "subcat": "Diseño & Creatividad",
+          "include": "adobe|affinity|figma|canva|photoshop|illustrator|typograph|font|logo|brand|graphic|design|ux\\b|ui\\b|colou?r|poster|illustration"
+        },
+        {
+          "name": "Smashing Magazine",
+          "url": "https://www.smashingmagazine.com/feed/",
+          "scope": "GLOBAL",
+          "subcat": "Diseño UX/UI",
+          "include": "adobe|affinity|figma|canva|photoshop|illustrator|typograph|font|logo|brand|graphic|design|ux\\b|ui\\b|colou?r|poster|illustration"
+        }
+      ],
+      "videojuegos": [
+        {
+          "name": "Eurogamer",
+          "url": "https://www.eurogamer.net/feed",
+          "scope": "GLOBAL",
+          "subcat": "Actualidad y Recepción"
+        },
+        {
+          "name": "Vandal",
+          "url": "https://vandal.elespanol.com/xml.cgi",
+          "scope": "ES_UE",
+          "subcat": "Actualidad ES"
+        }
+      ],
+      "ott_ip": [
+        {
+          "name": "TorrentFreak",
+          "url": "https://torrentfreak.com/feed/"
+        }
+      ],
+      "mundo": [
+        {
+          "name": "BBC World",
+          "url": "http://feeds.bbci.co.uk/news/world/rss.xml",
+          "include": "war|ceasefire|sanction|tariff|trade|oil|nato|russia|china|ukraine|iran|israel|gaza|taiwan|election|central bank|inflation|g20|summit|treaty|nuclear|energy|opec|rates|bank"
+        }
+      ]
+    },
+    "assetKeywords": {
+      "ETH": [
+        "ethereum",
+        "ether",
+        "eth"
+      ],
+      "BTC": [
+        "bitcoin",
+        "btc"
+      ],
+      "SMH": [
+        "semiconduct*",
+        "chip",
+        "chips",
+        "tsmc",
+        "nvidia",
+        "asml",
+        "micron",
+        "hbm"
+      ],
+      "ENR": [
+        "siemens energy",
+        "red eléctrica",
+        "power grid",
+        "transformer",
+        "transformers",
+        "turbin*"
+      ],
+      "CCJ": [
+        "uranio",
+        "uranium",
+        "cameco",
+        "nuclear"
+      ],
+      "BONDS": [
+        "fed",
+        "bce",
+        "ecb",
+        "treasury",
+        "bono",
+        "bonos",
+        "tipos de interés",
+        "interest rate",
+        "interest rates",
+        "amazon",
+        "nextera"
+      ],
+      "LTC": [
+        "litecoin"
+      ],
+      "DOT": [
+        "polkadot"
+      ],
+      "TRB": [
+        "tellor"
+      ]
+    },
+    "ottKeywords": [
+      "netflix",
+      "disney",
+      "prime video",
+      "hbo",
+      "max",
+      "dazn",
+      "laliga",
+      "piracy",
+      "piratería",
+      "copyright",
+      "ace",
+      "streaming",
+      "iptv",
+      "cloudflare",
+      "blocking",
+      "bloqueo"
+    ]
+  }
+}

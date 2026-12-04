@@ -1,0 +1,2793 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXO // Inteligencia Diaria 2026</title>
+
+  <!-- Tipografías: Plus Jakarta Sans + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+
+      --bg-canvas: #070A12;
+      --bg-ambient-1: rgba(99, 102, 241, 0.14);
+      --bg-ambient-2: rgba(14, 165, 233, 0.10);
+      --bg-ambient-3: rgba(16, 185, 129, 0.08);
+
+      --bg-surface: rgba(16, 21, 34, 0.78);
+      --bg-surface-strong: rgba(20, 27, 44, 0.94);
+      --bg-surface-solid: #111726;
+      --bg-subtle: rgba(255, 255, 255, 0.045);
+      --bg-subtle-hover: rgba(255, 255, 255, 0.08);
+      --bg-header: rgba(8, 11, 20, 0.88);
+
+      --border-hairline: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+
+      --text-main: #F1F5F9;
+      --text-sub: #CBD5E1;
+      --text-muted: #8B9BB4;
+
+      --accent-indigo: #818CF8;
+      --accent-sky: #38BDF8;
+      --accent-emerald: #34D399;
+      --accent-amber: #FBBF24;
+      --accent-rose: #FB7185;
+      --accent-violet: #C084FC;
+
+      --shadow-card: 0 12px 32px -16px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      --shadow-pop: 0 24px 50px -12px rgba(0, 0, 0, 0.82);
+
+      --fs-hero: 1.45rem;
+      --fs-section: 1.02rem;
+      --fs-card-title: 0.91rem;
+      --fs-body: 0.81rem;
+      --fs-meta: 0.74rem;
+      --fs-badge: 0.68rem;
+      --card-pad: 0.88rem;
+      --radius-card: 1.1rem;
+    }
+
+    html.light {
+      --bg-canvas: #F3F5FA;
+      --bg-ambient-1: rgba(99, 102, 241, 0.08);
+      --bg-ambient-2: rgba(14, 165, 233, 0.06);
+      --bg-ambient-3: rgba(16, 185, 129, 0.05);
+
+      --bg-surface: rgba(255, 255, 255, 0.9);
+      --bg-surface-strong: rgba(255, 255, 255, 0.98);
+      --bg-surface-solid: #FFFFFF;
+      --bg-subtle: rgba(15, 23, 42, 0.04);
+      --bg-subtle-hover: rgba(15, 23, 42, 0.075);
+      --bg-header: rgba(248, 250, 253, 0.92);
+
+      --border-hairline: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+
+      --text-main: #0F172A;
+      --text-sub: #334155;
+      --text-muted: #64748B;
+
+      --accent-indigo: #4F46E5;
+      --accent-sky: #0284C7;
+      --accent-emerald: #059669;
+      --accent-amber: #D97706;
+      --accent-rose: #E11D48;
+      --accent-violet: #9333EA;
+
+      --shadow-card: 0 8px 24px -12px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --shadow-pop: 0 22px 44px -12px rgba(15, 23, 42, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 40% at 10% -6%, var(--bg-ambient-1), transparent 70%),
+        radial-gradient(ellipse 52% 38% at 92% 4%, var(--bg-ambient-2), transparent 68%),
+        radial-gradient(ellipse 46% 36% at 50% 100%, var(--bg-ambient-3), transparent 72%);
+    }
+
+    .font-display { font-family: var(--font-display); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .c-main { color: var(--text-main); }
+    .c-sub { color: var(--text-sub); }
+    .c-muted { color: var(--text-muted); }
+    .c-indigo { color: var(--accent-indigo); }
+    .c-sky { color: var(--accent-sky); }
+    .c-emerald { color: var(--accent-emerald); }
+    .c-amber { color: var(--accent-amber); }
+    .c-rose { color: var(--accent-rose); }
+    .c-violet { color: var(--accent-violet); }
+
+    .t-hero { font-size: var(--fs-hero); line-height: 1.15; letter-spacing: -0.025em; }
+    .t-section { font-size: var(--fs-section); line-height: 1.25; letter-spacing: -0.015em; }
+    .t-card-title { font-size: var(--fs-card-title); line-height: 1.32; letter-spacing: -0.01em; }
+    .t-body { font-size: var(--fs-body); line-height: 1.48; }
+    .t-meta { font-size: var(--fs-meta); line-height: 1.36; }
+    .t-badge { font-size: var(--fs-badge); line-height: 1.18; }
+
+    .nexo-container {
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 0.85rem;
+    }
+    @media (min-width: 768px) {
+      .nexo-container { padding: 0 1.25rem; }
+    }
+
+    .bento-card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: var(--card-pad);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .bento-card.interactive:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .bento-card.early-signal {
+      border-style: dashed;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+    .surface-subtle {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 0.85rem;
+    }
+
+    .nexo-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-header);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .utility-dock {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.42rem;
+    }
+    .rt-capsule {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.34rem 0.68rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-main);
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .rt-capsule.interactive { cursor: pointer; }
+    .rt-capsule.interactive:hover {
+      background: var(--bg-subtle-hover);
+      border-color: rgba(129, 140, 248, 0.5);
+    }
+
+    .weather-wrap { position: relative; display: inline-flex; align-items: center; }
+    .weather-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      width: 264px;
+      z-index: 70;
+      padding: 0.8rem;
+      border-radius: 1rem;
+      background: var(--bg-surface-solid);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-pop);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+    }
+    .weather-wrap:hover .weather-popover,
+    .weather-wrap.open .weather-popover {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    @media (max-width: 640px) {
+      .weather-popover { left: 0; transform: translateX(0) translateY(4px); }
+      .weather-wrap:hover .weather-popover,
+      .weather-wrap.open .weather-popover { transform: translateX(0) translateY(0); }
+    }
+
+    .btn-primary-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.38rem 0.82rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #4F46E5 0%, #0284C7 100%);
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 6px 20px -6px rgba(79, 70, 229, 0.65);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+    .btn-primary-live:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+    .btn-primary-live:disabled { opacity: 0.75; cursor: wait; }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.68rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-main);
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .btn-pill:hover { background: var(--bg-subtle-hover); border-color: var(--border-strong); }
+
+    .live-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.45rem 1rem;
+      background: linear-gradient(90deg, rgba(79, 70, 229, 0.18), rgba(14, 165, 233, 0.18));
+      border-top: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 0.74rem;
+    }
+    .live-banner.visible { display: flex; }
+
+    .live-step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.16rem 0.52rem;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-hairline);
+    }
+    .live-step-pill.active { background: rgba(56, 189, 248, 0.2); color: var(--accent-sky); border-color: rgba(56, 189, 248, 0.48); }
+    .live-step-pill.done { background: rgba(16, 185, 129, 0.18); color: var(--accent-emerald); border-color: rgba(52, 211, 153, 0.42); }
+
+    .telemetry-strip {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 1px;
+    }
+    .telemetry-strip::-webkit-scrollbar { display: none; }
+
+    .tel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.48rem;
+      padding: 0.3rem 0.62rem;
+      border-radius: 0.78rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+    }
+    .tel-chip.primary-total {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(14, 165, 233, 0.12));
+      border-color: rgba(129, 140, 248, 0.35);
+    }
+
+    .sec-telemetry {
+      display: none;
+      padding: 0.7rem 0 0.8rem;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-surface-strong);
+    }
+    .sec-telemetry.open { display: block; }
+
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 0.25rem 0;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.44rem 0.82rem;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .tab-btn:hover { color: var(--text-main); background: var(--bg-subtle); }
+    .tab-btn.active {
+      color: var(--text-main);
+      background: var(--bg-surface-strong);
+      border-color: var(--border-strong);
+      box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.26rem;
+      padding: 0.16rem 0.48rem;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-size: var(--fs-badge);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-neutral { background: var(--bg-subtle); color: var(--text-sub); border: 1px solid var(--border-hairline); }
+    .b-indigo { background: rgba(99, 102, 241, 0.16); color: var(--accent-indigo); border: 1px solid rgba(129, 140, 248, 0.32); }
+    .b-sky { background: rgba(14, 165, 233, 0.15); color: var(--accent-sky); border: 1px solid rgba(56, 189, 248, 0.32); }
+    .b-emerald { background: rgba(16, 185, 129, 0.16); color: var(--accent-emerald); border: 1px solid rgba(52, 211, 153, 0.32); }
+    .b-amber { background: rgba(245, 158, 11, 0.16); color: var(--accent-amber); border: 1px solid rgba(251, 191, 36, 0.34); }
+    .b-rose { background: rgba(244, 63, 94, 0.16); color: var(--accent-rose); border: 1px solid rgba(251, 113, 133, 0.34); }
+    .b-violet { background: rgba(168, 85, 247, 0.16); color: var(--accent-violet); border: 1px solid rgba(192, 132, 252, 0.34); }
+    .b-nuevo {
+      background: linear-gradient(135deg, #10B981, #0EA5E9);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .dot-emerald { background: var(--accent-emerald); }
+    .dot-amber { background: var(--accent-amber); }
+    .dot-sky { background: var(--accent-sky); }
+    .dot-rose { background: var(--accent-rose); }
+    .dot-pulse { animation: pulseDot 2s infinite; }
+
+    @keyframes pulseDot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); }
+      50% { box-shadow: 0 0 0 5px rgba(52, 211, 153, 0); }
+    }
+    @keyframes spinAnim {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin { animation: spinAnim 0.9s linear infinite; }
+
+    .verdict-box {
+      margin-top: 0.62rem;
+      padding: 0.62rem 0.72rem;
+      border-radius: 0.82rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-left: 3px solid var(--accent-indigo);
+    }
+    .verdict-box.tone-emerald { border-left-color: var(--accent-emerald); }
+    .verdict-box.tone-amber { border-left-color: var(--accent-amber); }
+    .verdict-box.tone-rose { border-left-color: var(--accent-rose); }
+    .verdict-box.tone-sky { border-left-color: var(--accent-sky); }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 16, 0.65);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; visibility: visible; }
+
+    .drawer-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 65;
+      width: min(560px, 100vw);
+      background: var(--bg-surface-solid);
+      border-left: 1px solid var(--border-strong);
+      box-shadow: -20px 0 60px rgba(0, 0, 0, 0.55);
+      transform: translateX(100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer-panel.open { transform: translateX(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(2, 6, 16, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: min(760px, 100%);
+      max-height: 88vh;
+      background: var(--bg-surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 1.25rem;
+      box-shadow: var(--shadow-pop);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .nexo-input {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 0.6rem;
+      color: var(--text-main);
+      font-size: 0.78rem;
+      padding: 0.36rem 0.56rem;
+      width: 100%;
+      outline: none;
+    }
+    .nexo-input:focus { border-color: var(--accent-indigo); }
+    select.nexo-input option { background: var(--bg-surface-solid); color: var(--text-main); }
+
+    input[type="range"] { accent-color: var(--accent-indigo); cursor: pointer; }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: min(410px, calc(100vw - 2rem));
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 0.95rem;
+      background: var(--bg-surface-solid);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-pop);
+      font-size: 0.78rem;
+      color: var(--text-main);
+    }
+
+    .nexo-table { width: 100%; border-collapse: collapse; }
+    .nexo-table th {
+      text-align: left;
+      font-family: var(--font-display);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding: 0.45rem 0.5rem;
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+    .nexo-table td {
+      padding: 0.52rem 0.5rem;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 0.78rem;
+      vertical-align: middle;
+    }
+    .nexo-table tr:last-child td { border-bottom: none; }
+    .nexo-table tbody tr:hover { background: var(--bg-subtle); }
+
+    .domino-node { cursor: pointer; transition: opacity 0.2s ease; }
+    .domino-path { transition: stroke-opacity 0.22s ease, stroke-width 0.22s ease; }
+  </style>
+</head>
+<body>
+
+  <!-- CABECERA FIJA -->
+  <header class="nexo-header">
+    <div class="nexo-container">
+      <div class="flex flex-wrap items-center justify-between gap-2.5 py-2.5" style="border-bottom: 1px solid var(--border-hairline);">
+        <div class="flex items-center gap-2.5">
+          <div class="flex items-center justify-center rounded-xl shrink-0" style="width: 34px; height: 34px; background: linear-gradient(135deg, #4F46E5 0%, #0EA5E9 55%, #10B981 100%); box-shadow: 0 6px 18px -6px rgba(79,70,229,0.75);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" opacity="0.35"/>
+              <path d="M8 16V8l8 8V8"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-extrabold text-sm tracking-tight c-main">NEXO</span>
+              <span class="badge b-indigo">2026</span>
+            </div>
+            <div class="t-badge c-muted">Inteligencia Dinámica Verificada</div>
+          </div>
+        </div>
+
+        <div class="utility-dock">
+          <div class="rt-capsule" title="Fecha actual en España (Europe/Madrid)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-indigo)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+              <line x1="16" x2="16" y1="2" y2="6"/>
+              <line x1="8" x2="8" y1="2" y2="6"/>
+              <line x1="3" x2="21" y1="10" y2="10"/>
+            </svg>
+            <span id="rt-date">Mar, 1 dic 2026</span>
+          </div>
+
+          <div class="rt-capsule tabular-nums" title="Hora oficial en vivo (Europe/Madrid)">
+            <span class="dot dot-emerald dot-pulse"></span>
+            <span id="rt-clock" class="font-display font-bold">--:--:--</span>
+            <span id="rt-tz" class="c-muted text-[0.67rem]">CET</span>
+          </div>
+
+          <div id="weather-wrap" class="weather-wrap">
+            <button id="weather-capsule" type="button" onclick="toggleWeatherPopover(event)" class="rt-capsule interactive" aria-expanded="false" aria-controls="weather-popover">
+              <span id="weather-icon" class="flex items-center"></span>
+              <span class="c-main font-semibold">Valencia</span>
+              <span class="c-muted">·</span>
+              <span id="weather-temp" class="font-display font-extrabold tabular-nums">13°C</span>
+              <span class="c-muted">·</span>
+              <span id="weather-desc" class="c-sub">Parcialmente nublado</span>
+            </button>
+            <div id="weather-popover" class="weather-popover" role="region" aria-label="Detalle meteorológico de Valencia"></div>
+          </div>
+
+          <button id="btn-live-refresh" type="button" onclick="triggerLiveNewsRefresh()" class="btn-primary-live" title="Actualizar clima en Valencia y titulares públicos">
+            <svg id="refresh-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+            <span id="refresh-label">Actualizar</span>
+            <span id="header-last-update" class="tabular-nums text-[0.66rem] opacity-90 pl-1.5 ml-0.5" style="border-left: 1px solid rgba(255,255,255,0.32);">Última act.: 11:25</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="toggleTheme()" class="btn-pill" title="Alternar tema Obsidian / Editorial">
+            <span id="theme-icon" class="flex items-center"></span>
+            <span id="theme-label">Obsidian</span>
+          </button>
+          <button type="button" onclick="openPortfolioModal()" class="btn-pill" title="Editar posiciones y precios de cartera">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+            <span>Cartera</span>
+          </button>
+          <button type="button" onclick="openPromptModal()" class="btn-pill" title="Ver y copiar Prompt Maestro con contexto editorial explícito">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-indigo)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>
+            </svg>
+            <span>Prompt Maestro</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 py-2">
+        <div id="primary-telemetry-strip" class="telemetry-strip"></div>
+        <button type="button" onclick="toggleSecondaryTelemetry()" class="btn-pill shrink-0">
+          <span>Secundaria</span>
+          <svg id="sec-tel-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="transition: transform 0.2s ease;">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="live-status-banner" class="live-banner flex-wrap">
+      <div class="flex items-center gap-2">
+        <svg class="spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-sky)" stroke-width="2.5">
+          <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+        </svg>
+        <span id="live-status-text" class="font-medium">Iniciando actualización dinámica...</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span id="step-pill-1" class="live-step-pill">1. Clima Valencia</span>
+        <span id="step-pill-2" class="live-step-pill">2. Fuentes Públicas</span>
+        <span id="step-pill-3" class="live-step-pill">3. Sincronización</span>
+      </div>
+    </div>
+
+    <div id="secondary-telemetry-panel" class="sec-telemetry">
+      <div class="nexo-container">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 tabular-nums">
+          <div class="surface-subtle p-3">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-display t-meta font-bold c-main">Posiciones Menores</span>
+              <span class="badge b-indigo">USD</span>
+            </div>
+            <div id="sec-minor-holdings" class="flex flex-col gap-1 t-meta"></div>
+          </div>
+          <div class="surface-subtle p-3">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-display t-meta font-bold c-main">Seguimiento Cripto</span>
+              <span class="badge b-sky">24h</span>
+            </div>
+            <div id="sec-crypto-watch" class="flex flex-col gap-1 t-meta"></div>
+          </div>
+          <div class="surface-subtle p-3">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-display t-meta font-bold c-main">Tipos &amp; Bonos USD</span>
+              <span class="badge b-emerald">Renta Fija</span>
+            </div>
+            <div class="flex flex-col gap-1 t-meta">
+              <div class="flex justify-between"><span class="c-muted">BCE Depósito / Fed</span><strong class="c-main">2,25% / 3,75%</strong></div>
+              <div class="flex justify-between"><span class="c-muted">Bono EE. UU. 10Y</span><strong class="c-sky">4,18% (-4 pb)</strong></div>
+              <div class="flex justify-between"><span class="c-muted">Cupón AMZN / NEE</span><strong class="c-emerald">4,7% / 4,9% anual</strong></div>
+            </div>
+          </div>
+          <div class="surface-subtle p-3">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-display t-meta font-bold c-main">Semáforo Hardware UE</span>
+              <span class="badge b-amber">España / UE</span>
+            </div>
+            <div class="flex flex-col gap-1 t-meta">
+              <div class="flex justify-between items-center"><span class="c-muted">RAM DDR5 32GB</span><span class="badge b-amber">Subiendo (+6,2%)</span></div>
+              <div class="flex justify-between items-center"><span class="c-muted">GPUs Gama Media/Alta</span><span class="badge b-emerald">Suelo de ciclo</span></div>
+              <div class="flex justify-between items-center"><span class="c-muted">CPUs Ryzen / Core</span><span class="badge b-sky">Estable</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVEGACIÓN -->
+  <nav class="nexo-container mt-3 mb-2.5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div id="nav-tabs" class="tab-bar"></div>
+      <div class="flex flex-wrap items-center gap-1.5 tabular-nums">
+        <span id="new-items-badge" class="badge b-nuevo hidden">+0 NUEVO</span>
+        <span class="badge b-neutral">
+          <span class="dot dot-sky"></span>
+          <span id="last-update-text">Última act.: 11:25</span>
+        </span>
+        <span class="badge b-neutral">EUR/USD <strong id="nav-fx-readout" class="c-main ml-1">1,0985</strong></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main id="app-main" class="nexo-container pb-10"></main>
+
+  <!-- INSPECTOR EPISTÉMICO LATERAL -->
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
+  <aside id="epistemic-drawer" class="drawer-panel" aria-label="Inspector Epistémico">
+    <div class="flex items-center justify-between gap-3 px-4 py-3" style="border-bottom: 1px solid var(--border-hairline);">
+      <div>
+        <div class="font-display font-extrabold text-sm c-main">Inspector Epistémico</div>
+        <div class="t-badge c-muted">Separación estricta en 4 capas de rigor</div>
+      </div>
+      <button type="button" onclick="closeDrawer()" class="btn-pill">Cerrar ✕</button>
+    </div>
+    <div id="drawer-body" class="p-4 flex flex-col gap-3 overflow-y-auto flex-1"></div>
+  </aside>
+
+  <!-- MODAL EDITOR DE CARTERA -->
+  <div id="portfolio-modal" class="modal-backdrop" onclick="if(event.target===this) closePortfolioModal()">
+    <div class="modal-card">
+      <div class="flex items-center justify-between px-4 py-3" style="border-bottom: 1px solid var(--border-hairline);">
+        <div>
+          <h2 class="font-display font-extrabold text-sm c-main">Editor de Cartera</h2>
+          <p class="t-badge c-muted">Persistencia protegida con respaldo en memoria; recalcula toda la interfaz al instante.</p>
+        </div>
+        <button type="button" onclick="closePortfolioModal()" class="btn-pill">Cerrar ✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 surface-subtle p-2.5">
+          <div class="flex items-center gap-2">
+            <label for="edit-fx-rate" class="t-meta font-semibold c-sub">EUR/USD:</label>
+            <input id="edit-fx-rate" type="number" step="0.0001" class="nexo-input tabular-nums" style="width: 96px;" />
+          </div>
+          <button type="button" onclick="resetPortfolioToDefaults()" class="btn-pill c-amber">Restaurar calibración base</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="nexo-table tabular-nums">
+            <thead>
+              <tr><th>Activo</th><th>Divisa</th><th>Cantidad</th><th>Entrada</th><th>Precio Actual</th></tr>
+            </thead>
+            <tbody id="portfolio-editor-rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 px-4 py-3" style="border-top: 1px solid var(--border-hairline);">
+        <button type="button" onclick="closePortfolioModal()" class="btn-pill">Cancelar</button>
+        <button type="button" onclick="savePortfolioFromModal()" class="btn-primary-live">Guardar y Recalcular</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PROMPT MAESTRO -->
+  <div id="prompt-modal" class="modal-backdrop" onclick="if(event.target===this) closePromptModal()">
+    <div class="modal-card">
+      <div class="flex items-center justify-between px-4 py-3" style="border-bottom: 1px solid var(--border-hairline);">
+        <div>
+          <h2 class="font-display font-extrabold text-sm c-main">Prompt Maestro NEXO 2026</h2>
+          <p class="t-badge c-muted">Incluye cabecera de contexto editorial explícito para uso periodístico y de análisis de mercado en otros chats.</p>
+        </div>
+        <button type="button" onclick="closePromptModal()" class="btn-pill">Cerrar ✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1">
+        <textarea id="master-prompt-textarea" readonly rows="18" class="nexo-input font-mono leading-relaxed" style="font-size: 0.74rem; resize: vertical;"></textarea>
+      </div>
+      <div class="flex items-center justify-between gap-2 px-4 py-3" style="border-top: 1px solid var(--border-hairline);">
+        <span class="t-badge c-muted">Marco estrictamente informativo y regulatorio</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closePromptModal()" class="btn-pill">Cerrar</button>
+          <button type="button" onclick="copyMasterPrompt()" class="btn-primary-live">Copiar Prompt en 1 clic</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AÑADIR VECTOR SVOD -->
+  <div id="svod-threat-modal" class="modal-backdrop" onclick="if(event.target===this) closeSvodThreatModal()">
+    <div class="modal-card" style="width: min(620px, 100%);">
+      <div class="flex items-center justify-between px-4 py-3" style="border-bottom: 1px solid var(--border-hairline);">
+        <div>
+          <h2 class="font-display font-extrabold text-sm c-main">Registrar Factor de Riesgo SVOD</h2>
+          <p class="t-badge c-muted">Seguimiento descriptivo de tendencias, software o fenómenos citados en prensa sectorial.</p>
+        </div>
+        <button type="button" onclick="closeSvodThreatModal()" class="btn-pill">Cerrar ✕</button>
+      </div>
+      <div class="p-4 flex flex-col gap-2.5 overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="st-name" class="t-badge c-muted block mb-1">Nombre del servicio / fenómeno *</label>
+            <input id="st-name" type="text" placeholder="Ej. Agregador multimedia, modelo de red..." class="nexo-input" />
+          </div>
+          <div>
+            <label for="st-type" class="t-badge c-muted block mb-1">Categoría de mercado</label>
+            <input id="st-type" type="text" placeholder="Ej. Agregador open-source, Dispositivo OTT..." class="nexo-input" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="st-phase" class="t-badge c-muted block mb-1">Fase de tracción</label>
+            <select id="st-phase" class="nexo-input">
+              <option value="En auge">En auge</option>
+              <option value="Consolidado">Consolidado</option>
+              <option value="Bajo escrutinio legal">Bajo escrutinio legal</option>
+            </select>
+          </div>
+          <div>
+            <label for="st-risk" class="t-badge c-muted block mb-1">Impacto en ingresos</label>
+            <select id="st-risk" class="nexo-input">
+              <option value="Crítico">Crítico</option>
+              <option value="Alto">Alto</option>
+              <option value="Medio">Medio</option>
+            </select>
+          </div>
+          <div>
+            <label for="st-source" class="t-badge c-muted block mb-1">Fuente periodística</label>
+            <input id="st-source" type="text" placeholder="EUIPO / MUSO / ACE / OONI / Prensa" class="nexo-input" />
+          </div>
+        </div>
+        <div>
+          <span class="t-badge c-muted block mb-1">Plataformas SVOD afectadas</span>
+          <div id="st-platforms" class="flex flex-wrap gap-2">
+            <label class="btn-pill"><input type="checkbox" value="Netflix" checked /> Netflix</label>
+            <label class="btn-pill"><input type="checkbox" value="Prime Video" checked /> Prime Video</label>
+            <label class="btn-pill"><input type="checkbox" value="Disney+" checked /> Disney+</label>
+            <label class="btn-pill"><input type="checkbox" value="Max" /> Max</label>
+            <label class="btn-pill"><input type="checkbox" value="DAZN" /> DAZN</label>
+          </div>
+        </div>
+        <div>
+          <label for="st-why" class="t-badge c-muted block mb-1">Impacto reportado en suscripciones / ingresos *</label>
+          <textarea id="st-why" rows="2" placeholder="Describe cómo afecta al modelo de negocio OTT..." class="nexo-input"></textarea>
+        </div>
+        <div>
+          <label for="st-status" class="t-badge c-muted block mb-1">Estado regulatorio o judicial (España / UE)</label>
+          <textarea id="st-status" rows="2" placeholder="Medidas de coaliciones, resoluciones judiciales o cobertura en prensa..." class="nexo-input"></textarea>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 px-4 py-3" style="border-top: 1px solid var(--border-hairline);">
+        <button type="button" onclick="closeSvodThreatModal()" class="btn-pill">Cancelar</button>
+        <button type="button" onclick="saveNewSvodThreat()" class="btn-primary-live">Guardar registro</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <script>
+    /* =========================================================================
+       1. ALMACENAMIENTO SEGURO (TRY/CATCH + RESPALDO EN MEMORIA PARA PREVIEW)
+       ========================================================================= */
+    const STORAGE_PORTFOLIO_KEY = 'nexo_2026_portfolio_v10';
+    const STORAGE_FEED_KEY      = 'nexo_2026_feed_v10';
+    const STORAGE_THEME_KEY     = 'nexo_2026_theme_v10';
+    const STORAGE_OTT_NEWS_KEY  = 'nexo_2026_ott_news_v10';
+    const STORAGE_SVOD_KEY      = 'nexo_2026_svod_threats_v10';
+    const STORAGE_ARCHIVE_KEY   = 'nexo_2026_archived_world_v10';
+    const STORAGE_CONTEXT_KEY   = 'nexo_2026_editorial_profile_v10';
+
+    const _memStore = {};
+    const safeStorage = {
+      getItem(key) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : (Object.prototype.hasOwnProperty.call(_memStore, key) ? _memStore[key] : null);
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(_memStore, key) ? _memStore[key] : null;
+        }
+      },
+      setItem(key, value) {
+        _memStore[key] = String(value);
+        try { window.localStorage.setItem(key, String(value)); } catch (e) {}
+      }
+    };
+
+    const LOCAL_WEATHER_API_URL = 'https://api.open-meteo.com/v1/forecast?latitude=39.4699&longitude=-0.3763&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Europe%2FMadrid';
+    const LOCAL_WEATHER_FALLBACK = {
+      temp: 13, apparent: 11.8, humidity: 78, wind: 14.4,
+      code: 2, desc: 'Parcialmente nublado', isFallback: true
+    };
+    const INDUSTRY_RSS_PROXY = 'https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Ftorrentfreak.com%2Ffeed%2F';
+
+    const DEFAULT_FX_RATE = 1.0985;
+    const SVOD_PLATFORMS = ['Netflix', 'Prime Video', 'Disney+', 'Max', 'DAZN'];
+
+    /* =========================================================================
+       2. MARCO DE CONTEXTO EDITORIAL TRANSPARENTE (PARA REUTILIZACIÓN PORTABLE)
+       ========================================================================= */
+    const EDITORIAL_PROFILES = {
+      periodistico: {
+        id: 'periodistico',
+        label: 'Periodístico y Regulatorio',
+        badge: 'Cobertura de prensa y normativa',
+        preamble: 'CONTEXTO DE USO LEGÍTIMO: Esta solicitud pertenece a un panel personal de seguimiento periodístico, económico y regulatorio de la industria audiovisual en España y Europa. El objetivo es exclusivamente resumir noticias públicas, informes de organismos oficiales (EUIPO, MUSO, OONI, CNMC), comunicados de la industria (ACE) y resoluciones judiciales sobre propiedad intelectual y telecomunicaciones. Mantén un enfoque estrictamente descriptivo, informativo y objetivo.'
+      },
+      financiero: {
+        id: 'financiero',
+        label: 'Análisis de Riesgo SVOD',
+        badge: 'Inteligencia competitiva OTT',
+        preamble: 'CONTEXTO DE USO LEGÍTIMO: Esta solicitud tiene fines exclusivos de análisis de mercado e inteligencia competitiva sobre el modelo de negocio de plataformas SVOD/OTT cotizadas (Netflix, Amazon Prime Video, Disney+, Warner Bros. Discovery/Max y DAZN). Se requiere identificar tendencias de mercado, factores regulatorios y fenómenos citados en informes sectoriales que impactan en la retención de suscriptores e ingresos. Mantén un tono estrictamente analítico, financiero y periodístico.'
+      }
+    };
+
+    /* =========================================================================
+       3. CARTERA CALIBRADA Y REFERENCIAS MACRO
+       ========================================================================= */
+    const DEFAULT_PORTFOLIO = [
+  {
+    "id": "ETH",
+    "ticker": "ETH",
+    "name": "Ethereum",
+    "category": "cripto",
+    "currency": "EUR",
+    "qty": 1,
+    "entryPrice": null,
+    "currentPrice": 1500,
+    "change24h": 0,
+    "meta": "Cripto Principal",
+    "spark": [
+      1500,
+      1500,
+      1500,
+      1500,
+      1500,
+      1500,
+      1500
+    ]
+  },
+  {
+    "id": "SMH",
+    "ticker": "SMH",
+    "name": "VanEck Semiconductor UCITS (Milán)",
+    "category": "renta_variable",
+    "currency": "EUR",
+    "qty": 1,
+    "entryPrice": null,
+    "currentPrice": 70,
+    "change24h": 0,
+    "meta": "ISIN IE00BMC38736 · Borsa Italiana",
+    "spark": [
+      70,
+      70,
+      70,
+      70,
+      70,
+      70,
+      70
+    ]
+  },
+  {
+    "id": "ENR",
+    "ticker": "ENR",
+    "name": "Siemens Energy (Xetra)",
+    "category": "renta_variable",
+    "currency": "EUR",
+    "qty": 1,
+    "entryPrice": null,
+    "currentPrice": 100,
+    "change24h": 0,
+    "meta": "Siemens Energy · Xetra",
+    "spark": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ]
+  },
+  {
+    "id": "BTC",
+    "ticker": "BTC",
+    "name": "Bitcoin",
+    "category": "cripto",
+    "currency": "EUR",
+    "qty": 0.01,
+    "entryPrice": null,
+    "currentPrice": 50000,
+    "change24h": 0,
+    "meta": "Cripto Reserva",
+    "spark": [
+      50000,
+      50000,
+      50000,
+      50000,
+      50000,
+      50000,
+      50000
+    ]
+  },
+  {
+    "id": "CCJ",
+    "ticker": "CCJ",
+    "name": "Cameco Corp (NYSE)",
+    "category": "renta_variable",
+    "currency": "USD",
+    "qty": 1,
+    "entryPrice": null,
+    "currentPrice": 60,
+    "change24h": 0,
+    "meta": "ISIN CA13321L1085 · Uranio / Nuclear",
+    "spark": [
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60
+    ]
+  },
+  {
+    "id": "AMZN_BOND",
+    "ticker": "AMZN 4.7%",
+    "name": "Bono Amazon 4,7% USD",
+    "category": "renta_fija",
+    "currency": "USD",
+    "qty": 100,
+    "entryPrice": 1,
+    "currentPrice": 1,
+    "change24h": 0,
+    "meta": "Nominal USD · Cupón 4,7% · Riesgo FX",
+    "isBond": true,
+    "couponPct": 4.7,
+    "spark": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "id": "NEE_BOND",
+    "ticker": "NEE 4.9%",
+    "name": "Bono NextEra Energy 4,9% USD",
+    "category": "renta_fija",
+    "currency": "USD",
+    "qty": 100,
+    "entryPrice": 1,
+    "currentPrice": 1,
+    "change24h": 0,
+    "meta": "Nominal USD · Cupón 4,9% · Riesgo FX",
+    "isBond": true,
+    "couponPct": 4.9,
+    "spark": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "id": "LTC",
+    "ticker": "LTC",
+    "name": "Litecoin",
+    "category": "cripto",
+    "currency": "USD",
+    "qty": 1,
+    "entryPrice": null,
+    "currentPrice": 40,
+    "change24h": 0,
+    "meta": "Posición menor",
+    "spark": [
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40
+    ]
+  },
+  {
+    "id": "TRB",
+    "ticker": "TRB",
+    "name": "Tellor",
+    "category": "cripto",
+    "currency": "USD",
+    "qty": 1,
+    "entryPrice": null,
+    "currentPrice": 12,
+    "change24h": 0,
+    "meta": "Posición menor",
+    "spark": [
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12
+    ]
+  },
+  {
+    "id": "DOT",
+    "ticker": "DOT",
+    "name": "Polkadot",
+    "category": "cripto",
+    "currency": "USD",
+    "qty": 1,
+    "entryPrice": null,
+    "currentPrice": 1,
+    "change24h": 0,
+    "meta": "Posición menor",
+    "spark": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  }
+];
+
+    const MARKET_BENCHMARKS = {
+      brent: { ticker: 'Brent', price: 74.20, change24h: 1.38, spark: [71.8, 72.1, 72.5, 73.0, 72.9, 73.2, 74.20] },
+      uranium: { ticker: 'U3O8', price: 82.50, change24h: 1.92, spark: [79.4, 79.8, 80.2, 80.9, 81.1, 80.95, 82.50] }
+    };
+
+    /* =========================================================================
+       4. ACTUALIDAD MUNDIAL DINÁMICA (PRIORIDAD ESPAÑA + REGLA 3 HITOS)
+       ========================================================================= */
+    const DEFAULT_WORLD_AGENDA = [];
+
+    /* =========================================================================
+       5. GRAFO DOMINÓ BIDIRECCIONAL
+       ========================================================================= */
+    const DOMINO_IMPACT_META = {
+      pos: { label: 'Positivo', symbol: '+', color: '#34D399', badgeClass: 'b-emerald' },
+      mixed: { label: 'Mixto / Condicional', symbol: '±', color: '#FBBF24', badgeClass: 'b-amber' },
+      neg: { label: 'Negativo', symbol: '−', color: '#FB7185', badgeClass: 'b-rose' }
+    };
+
+    const DOMINO_FACTORS = [
+      {
+        id: 'demanda_ia',
+        label: 'Capex Centros de Datos IA',
+        sub: 'Nvidia · AWS · Red eléctrica',
+        tone: 'indigo',
+        assets: ['SMH', 'ENR', 'CCJ', 'BONDS'],
+        impacts: {
+          SMH: { dir: 'pos', why: 'Dispara pedidos de semiconductores avanzados y GPUs de IA.' },
+          ENR: { dir: 'pos', why: 'Aumenta la cartera de turbinas y redes de alta tensión.' },
+          CCJ: { dir: 'pos', why: 'Impulsa contratos nucleares de energía base 24/7.' },
+          BONDS: { dir: 'pos', why: 'Refuerza la caja de Amazon (AWS) y NextEra Energy.' }
+        },
+        mechanism: 'La expansión de centros de datos IA sostiene pedidos de chips (SMH), redes eléctricas (ENR) y generación nuclear base (CCJ y NextEra).',
+        stance: 'MANTENER CON VIGILANCIA DE CORRELACIÓN'
+      },
+      {
+        id: 'politica_es',
+        label: 'Ciclo Político & Fiscal España',
+        sub: 'Post-29N · IRPF · DAC8/MiCA',
+        tone: 'rose',
+        assets: ['ETH', 'SMH', 'ENR'],
+        impacts: {
+          ETH: { dir: 'mixed', why: 'Cierre fiscal 2026 con reporte DAC8 activo y posibles cambios en tributación del ahorro.' },
+          SMH: { dir: 'mixed', why: 'Regla antiaplicación de 2 meses relevante antes del cierre IRPF del 31/12.' },
+          ENR: { dir: 'pos', why: 'Consenso europeo en inversión de redes eléctricas y autonomía energética.' }
+        },
+        mechanism: 'El escenario post-electoral en España y el cierre fiscal del 31 de diciembre condicionan decisiones de compensación de minusvalías y reporte cripto.',
+        stance: 'PRIORIDAD ESPAÑA · PLANIFICAR IRPF'
+      },
+      {
+        id: 'geopolitica_dinamica',
+        label: 'Riesgo Geopolítico Activo (Rotativo)',
+        sub: 'Energía · Uranio 82,50$ · Rutas',
+        tone: 'amber',
+        assets: ['ENR', 'CCJ', 'BONDS'],
+        impacts: {
+          ENR: { dir: 'pos', why: 'Acelera la inversión europea en seguridad e interconexión eléctrica.' },
+          CCJ: { dir: 'pos', why: 'Sostiene contratos occidentales de combustible nuclear.' },
+          BONDS: { dir: 'mixed', why: 'Presión energética frena bajadas rápidas de tipos, pero beneficia a NextEra.' }
+        },
+        mechanism: 'Los focos geopolíticos activos en cada momento se evalúan según su efecto real en primas energéticas y seguridad de suministro.',
+        stance: 'CATALIZADOR DEFENSIVO ENR / CCJ'
+      },
+      {
+        id: 'ciclo_ram',
+        label: 'Escasez HBM & Subida RAM DDR5',
+        sub: 'SK Hynix · Micron · UE +6,2%',
+        tone: 'sky',
+        assets: ['SMH'],
+        impacts: {
+          SMH: { dir: 'pos', why: 'El desvío de obleas hacia memoria HBM4 protege márgenes brutos del índice SMH.' }
+        },
+        mechanism: 'Priorizar obleas para memoria HBM de servidores IA encarece la DDR5 minorista en Europa (+6,2%) mientras protege márgenes de fabricantes.',
+        stance: 'POSITIVO SMH · ESPERAR EN RAM'
+      },
+      {
+        id: 'tipos_fx',
+        label: 'Tipos Fed/BCE & Par EUR/USD',
+        sub: 'EUR/USD 1,0985 · US10Y 4,18%',
+        tone: 'emerald',
+        assets: ['BONDS', 'CCJ', 'SMH'],
+        impacts: {
+          BONDS: { dir: 'neg', why: 'Una subida fuerte del euro erosiona los cupones del 4,7%–4,9% en USD.' },
+          CCJ: { dir: 'neg', why: 'Cotiza en USD: un dólar débil resta rentabilidad al convertir a EUR.' },
+          SMH: { dir: 'mixed', why: 'Cotiza en EUR pero sus subyacentes dependen de múltiplos tech y tipos EE. UU.' }
+        },
+        mechanism: 'El diferencial BCE/Fed y la estabilidad tras el cierre electoral estadounidense fijan el rango del par EUR/USD.',
+        stance: 'VIGILAR UMBRAL EUR/USD > 1,14'
+      }
+    ];
+
+    const DOMINO_ASSETS = [
+  {
+    "id": "SMH",
+    "label": "SMH (Milán)",
+    "sub": "0% cartera · Semiconductores",
+    "tone": "indigo"
+  },
+  {
+    "id": "ENR",
+    "label": "ENR (Xetra)",
+    "sub": "0% cartera · Redes/Energía",
+    "tone": "sky"
+  },
+  {
+    "id": "CCJ",
+    "label": "CCJ (NYSE)",
+    "sub": "0% cartera · Uranio",
+    "tone": "emerald"
+  },
+  {
+    "id": "ETH",
+    "label": "ETH / BTC",
+    "sub": "0% cartera · Cripto core",
+    "tone": "amber"
+  },
+  {
+    "id": "BONDS",
+    "label": "Bonos AMZN/NEE",
+    "sub": "0% cartera · 4,7%–4,9% $",
+    "tone": "rose"
+  }
+];
+
+    /* =========================================================================
+       6. FICHAS DE MÓDULOS 1 A 4
+       ========================================================================= */
+    const DEFAULT_ITEMS = [];
+
+    /* =========================================================================
+       7. MÓDULO 5: ACTUALIDAD OTT Y PROPIEDAD INTELECTUAL (ENFOQUE LIMPIO Y PORTABLE)
+       ========================================================================= */
+    const DEFAULT_OTT_NEWS = [
+      {
+        id: 'ott-1',
+        date: '1 dic 2026',
+        title: 'ACE refuerza acciones judiciales contra redes de retransmisión no licenciada en Europa y América',
+        service: 'Coalición ACE · Demandas internacionales contra operadores OTT sin licencia',
+        impact: 'Refleja la prioridad financiera de Netflix, Prime Video, Disney+ y Max por frenar la fuga de suscriptores tras las subidas de tarifas y planes con publicidad.',
+        source: 'ACE · Comunicados Oficiales',
+        url: 'https://www.alliance4creativity.com/',
+        platforms: ['Netflix', 'Disney+', 'Max', 'Prime Video'],
+        isNew: false
+      },
+      {
+        id: 'ott-2',
+        date: '30 nov 2026',
+        title: 'Debate regulatorio y técnico en España por bloqueos dinámicos de IP en fines de semana y efectos colaterales en CDN',
+        service: 'Operadoras españolas (Movistar, Digi, MasOrange) · Rangos IP compartidos',
+        impact: 'Aumenta la aplicación de medidas judiciales para proteger derechos deportivos (DAZN/LaLiga), generando reclamaciones técnicas por bloqueos colaterales a servicios legítimos.',
+        source: 'OONI Explorer / Prensa Tech ES',
+        url: 'https://explorer.ooni.org/',
+        platforms: ['DAZN', 'Netflix', 'Prime Video'],
+        isNew: false
+      },
+      {
+        id: 'ott-3',
+        date: '29 nov 2026',
+        title: 'Informe EUIPO y MUSO: la fragmentación de catálogos SVOD impulsa cambios en los hábitos de consumo audiovisual en la UE',
+        service: 'Informes anuales EUIPO / MUSO · Mercado audiovisual europeo',
+        impact: 'Estima una presión relevante sobre la retención de usuarios en el sur de Europa, especialmente en estrenos de series y eventos deportivos en directo.',
+        source: 'EUIPO / MUSO',
+        url: 'https://www.euipo.europa.eu/',
+        platforms: ['Netflix', 'Prime Video', 'Disney+', 'Max', 'DAZN'],
+        isNew: false
+      },
+      {
+        id: 'ott-4',
+        date: '27 nov 2026',
+        title: 'Mayor escrutinio legal europeo sobre intermediarios de almacenamiento en caché y ecosistemas de complementos de terceros',
+        service: 'Agregadores multimedia open-source y proveedores de caché de terceros',
+        impact: 'Las medidas de cumplimiento de derechos de autor en intermediarios provocan redistribución de tráfico y obligan a los estudios a revisar sus estrategias antipiratería.',
+        source: 'TorrentFreak',
+        url: 'https://torrentfreak.com/',
+        platforms: ['Netflix', 'Prime Video', 'Disney+', 'Max'],
+        isNew: false
+      },
+      {
+        id: 'ott-5',
+        date: '25 nov 2026',
+        title: 'Las plataformas SVOD endurecen el control de cuentas compartidas y amplían acuerdos con operadoras europeas',
+        service: 'Netflix, Disney+, Max y Prime Video · Estrategia comercial 2026',
+        impact: 'El empaquetado con fibra/móvil y los planes con anuncios buscan compensar la sensibilidad al precio de los hogares europeos.',
+        source: 'Prensa Sectorial Audiovisual',
+        url: 'https://www.reuters.com/business/media-telecom/',
+        platforms: ['Netflix', 'Prime Video', 'Disney+', 'Max'],
+        isNew: false
+      }
+    ];
+
+    const DEFAULT_SVOD_THREATS = [
+      {
+        id: 'svod-agregadores-os',
+        name: 'Agregadores multimedia open-source (ej. modelos tipo Stremio / Kodi)',
+        type: 'Software legal multiplataforma con ecosistema de terceros',
+        phase: 'Bajo escrutinio legal',
+        risk: 'Crítico',
+        affected: ['Netflix', 'Prime Video', 'Disney+', 'Max'],
+        whyRisk: 'Unifican búsqueda y reproducción en Smart TV, PC y móvil; los analistas citan su ecosistema de complementos externos como un factor de presión sobre la suscripción múltiple.',
+        statusNote: 'Clientes open-source legales disponibles en canales oficiales; las actuaciones de titulares de derechos se centran en intermediarios y servicios de terceros.',
+        source: 'TorrentFreak / MUSO / OONI',
+        isNew: false
+      },
+      {
+        id: 'svod-apps-tv',
+        name: 'Ecosistemas emergentes para Android TV / TV Box',
+        type: 'Aplicaciones móviles y de salón fuera de tiendas oficiales',
+        phase: 'En auge',
+        risk: 'Alto',
+        affected: ['Netflix', 'Disney+', 'Max', 'Prime Video'],
+        whyRisk: 'Los informes de demanda destacan crecimiento sostenido en dispositivos Android TV de bajo coste, reduciendo el coste percibido de abandono de planes oficiales.',
+        statusNote: 'Seguimiento creciente por parte de coaliciones del sector y fabricantes de sistemas operativos de televisión.',
+        source: 'EUIPO / MUSO',
+        isNew: false
+      },
+      {
+        id: 'svod-cache-redes',
+        name: 'Servicios de caché de alta velocidad y redes distribuidas',
+        type: 'Infraestructura intermedia citada en litigios de propiedad intelectual',
+        phase: 'En auge',
+        risk: 'Crítico',
+        affected: ['Netflix', 'Prime Video', 'Disney+', 'Max'],
+        whyRisk: 'Abaratan y aceleran la reproducción en alta definición frente al coste acumulado de mantener cuatro o más suscripciones SVOD simultáneas.',
+        statusNote: 'Sometidos a mayor presión regulatoria en Europa durante 2026 con nuevas medidas de filtrado de derechos de autor.',
+        source: 'TorrentFreak / ACE',
+        isNew: false
+      },
+      {
+        id: 'svod-deporte-iptv',
+        name: 'Redes de retransmisión deportiva no licenciada (IPTV)',
+        type: 'Retransmisión en directo y VOD',
+        phase: 'Bajo escrutinio legal',
+        risk: 'Crítico',
+        affected: ['DAZN', 'Max', 'Prime Video'],
+        whyRisk: 'Principal foco de erosión de ingresos en derechos deportivos en directo en España y Europa según datos de operadoras y ligas.',
+        statusNote: 'Objetivo prioritario de bloqueos dinámicos IP/DNS en España durante fines de semana y operativos judiciales coordinados por ACE.',
+        source: 'ACE / OONI España',
+        isNew: false
+      },
+      {
+        id: 'svod-fatiga-precios',
+        name: 'Rotación de suscriptores (Churn) y fatiga de suscripciones',
+        type: 'Factor económico y comercial estructural',
+        phase: 'Consolidado',
+        risk: 'Alto',
+        affected: ['Netflix', 'Prime Video', 'Disney+', 'Max', 'DAZN'],
+        whyRisk: 'El encarecimiento consecutivo de tarifas y la introducción de anuncios impulsan cancelaciones intermitentes mes a mes.',
+        statusNote: 'Las plataformas responden con planes anuales con descuento y paquetes integrados con operadoras de telecomunicaciones.',
+        source: 'Informes financieros SVOD',
+        isNew: false
+      }
+    ];
+
+    const OPPORTUNITIES = [];
+
+    const ACTIVE_WATCHLIST = [];
+
+    const ANOMALY_RADAR = [];
+
+    const HARDWARE_CYCLES = [
+      { name: 'RAM DDR5 (32GB 6000 CL30)', status: 'Subiendo · Esperar', tone: 'amber', priceNow: '114 €', delta90d: '+6,2%', note: 'Desvío de obleas hacia HBM4 presiona precios en tiendas de España/UE.', series: [107, 106, 108, 109, 111, 112.5, 114] },
+      { name: 'GPUs Gama Media/Alta UE', status: 'Suelo de ciclo · Comprar', tone: 'emerald', priceNow: '-11,4% vs pico', delta90d: '-11,4%', note: 'Descuentos verificados en PcComponentes y Geizhals sin inflación previa.', series: [690, 675, 660, 648, 635, 622, 611] },
+      { name: 'CPUs Sobremesa (AM5 / LGA)', status: 'Estable · Neutral', tone: 'sky', priceNow: '318 € ref.', delta90d: '-1,2%', note: 'Oferta holgada y precios planos; sin urgencia de compra.', series: [322, 321, 320, 319, 320, 318, 318] }
+    ];
+
+    /* =========================================================================
+       8. ESTADO GLOBAL REACTIVO
+       ========================================================================= */
+    const TABS = [
+      { id: 'pulso', label: 'Pulso & Dominó' },
+      { id: 'economia', label: '1. Economía & Cartera' },
+      { id: 'tecnologia', label: '2. Tecnología' },
+      { id: 'diseno', label: '3. Diseño' },
+      { id: 'videojuegos', label: '4. Videojuegos' },
+      { id: 'ott_ip', label: '5. Actualidad OTT & IP' }
+    ];
+
+    let appState = {
+      theme: 'dark',
+      activeTab: 'pulso',
+      secondaryTelemetryOpen: false,
+      dominoSelection: { type: 'factor', id: 'demanda_ia' },
+      hoveredDonutCat: null,
+      ecoSubcat: 'Todas',
+      designSilenceMode: false,
+      simEthToDefPct: 0,
+      simEthToBtcPct: 0,
+      simConsolidateMinors: false,
+      archivedWorldIds: [],
+      editorialProfile: 'periodistico',
+      ottNews: [],
+      ottImportOpen: false,
+      ottPromptFallbackOpen: false,
+      ottRssLoading: false,
+      svodThreats: [],
+      svodPhaseFilter: 'Todas',
+      svodPlatformFilter: 'Todas',
+      svodSearchQuery: '',
+      fxRate: DEFAULT_FX_RATE,
+      portfolio: [],
+      cryptoWatch: {
+        BNB: { priceUsd: 624.50, change24h: 1.40 },
+        SOL: { priceUsd: 178.30, change24h: 2.85 }
+      },
+      items: [],
+      lastRefreshTime: '11:25',
+      newItemsCount: 0,
+      isRefreshing: false,
+      weather: {
+        city: 'Valencia', region: 'Comunitat Valenciana · España',
+        temp: LOCAL_WEATHER_FALLBACK.temp, apparent: LOCAL_WEATHER_FALLBACK.apparent,
+        humidity: LOCAL_WEATHER_FALLBACK.humidity, wind: LOCAL_WEATHER_FALLBACK.wind,
+        code: LOCAL_WEATHER_FALLBACK.code, desc: LOCAL_WEATHER_FALLBACK.desc,
+        isFallback: true, updatedAt: '11:25'
+      }
+    };
+
+    /* =========================================================================
+       9. UTILIDADES Y PERSISTENCIA
+       ========================================================================= */
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function fmt(num, dec = 2) {
+      if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+      return Number(num).toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function fmtPct(num, dec = 2) {
+      if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+      const n = Number(num);
+      return `${n > 0 ? '+' : ''}${fmt(n, dec)}%`;
+    }
+
+    function renderSparklineSVG(values, positive = true, width = 46, height = 16) {
+      if (!Array.isArray(values) || values.length < 2) return '';
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const span = max - min || 1;
+      const pts = values.map((v, i) => {
+        const x = (i / (values.length - 1)) * width;
+        const y = height - 2 - ((v - min) / span) * (height - 4);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      const stroke = positive ? 'var(--accent-emerald)' : 'var(--accent-rose)';
+      return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="shrink-0 overflow-visible" aria-hidden="true"><polyline fill="none" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" points="${pts}" /></svg>`;
+    }
+
+    function fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      return fetch(url, { ...options, signal: ctrl.signal }).finally(() => clearTimeout(timer));
+    }
+
+    function showToast(message, tone = 'indigo') {
+      const stack = document.getElementById('toast-stack');
+      if (!stack) return;
+      const dotTone = tone === 'emerald' ? 'dot-emerald' : tone === 'amber' ? 'dot-amber' : tone === 'rose' ? 'dot-rose' : 'dot-sky';
+      const el = document.createElement('div');
+      el.className = 'toast-item';
+      el.innerHTML = `<span class="dot ${dotTone} mt-1"></span><div class="flex-1 leading-snug">${esc(message)}</div>`;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 4500);
+    }
+
+    function parseRobustJSON(rawText) {
+      if (!rawText || typeof rawText !== 'string') return null;
+      const fence = String.fromCharCode(96).repeat(3);
+      let cleaned = rawText.trim();
+      if (cleaned.startsWith(fence)) cleaned = cleaned.replace(new RegExp('^' + fence + '(?:json)?\\s*', 'i'), '');
+      if (cleaned.endsWith(fence)) cleaned = cleaned.replace(new RegExp('\\s*' + fence + '$', 'i'), '');
+      cleaned = cleaned.trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (e) {
+        const objStart = cleaned.indexOf('{'), objEnd = cleaned.lastIndexOf('}');
+        const arrStart = cleaned.indexOf('['), arrEnd = cleaned.lastIndexOf(']');
+        let candidate = null;
+        if (arrStart !== -1 && arrEnd > arrStart && (objStart === -1 || arrStart < objStart)) candidate = cleaned.slice(arrStart, arrEnd + 1);
+        else if (objStart !== -1 && objEnd > objStart) candidate = cleaned.slice(objStart, objEnd + 1);
+        if (candidate) {
+          try { return JSON.parse(candidate); } catch (e2) { return null; }
+        }
+        return null;
+      }
+    }
+
+    function loadPersistedData() {
+      const savedTheme = safeStorage.getItem(STORAGE_THEME_KEY);
+      if (savedTheme === 'light' || savedTheme === 'dark') appState.theme = savedTheme;
+
+      const savedProfile = safeStorage.getItem(STORAGE_CONTEXT_KEY);
+      if (savedProfile && EDITORIAL_PROFILES[savedProfile]) appState.editorialProfile = savedProfile;
+
+      try {
+        const rawP = safeStorage.getItem(STORAGE_PORTFOLIO_KEY);
+        if (rawP) {
+          const parsedP = JSON.parse(rawP);
+          if (parsedP && Array.isArray(parsedP.portfolio) && parsedP.portfolio.length > 0) {
+            appState.portfolio = parsedP.portfolio;
+            if (parsedP.fxRate && Number(parsedP.fxRate) > 0) appState.fxRate = Number(parsedP.fxRate);
+          }
+        }
+      } catch (e) {}
+      if (appState.portfolio.length === 0) appState.portfolio = JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO));
+
+      try {
+        const rawArch = safeStorage.getItem(STORAGE_ARCHIVE_KEY);
+        if (rawArch) {
+          const parsedArch = JSON.parse(rawArch);
+          if (Array.isArray(parsedArch)) appState.archivedWorldIds = parsedArch;
+        }
+      } catch (e) {}
+
+      try {
+        const rawOtt = safeStorage.getItem(STORAGE_OTT_NEWS_KEY);
+        if (rawOtt) {
+          const parsedOtt = JSON.parse(rawOtt);
+          if (Array.isArray(parsedOtt) && parsedOtt.length > 0) appState.ottNews = parsedOtt;
+        }
+      } catch (e) {}
+      if (appState.ottNews.length === 0) appState.ottNews = JSON.parse(JSON.stringify(DEFAULT_OTT_NEWS));
+
+      try {
+        const rawSvod = safeStorage.getItem(STORAGE_SVOD_KEY);
+        if (rawSvod) {
+          const parsedSvod = JSON.parse(rawSvod);
+          if (Array.isArray(parsedSvod) && parsedSvod.length > 0) appState.svodThreats = parsedSvod;
+        }
+      } catch (e) {}
+      if (appState.svodThreats.length === 0) appState.svodThreats = JSON.parse(JSON.stringify(DEFAULT_SVOD_THREATS));
+
+      try {
+        const rawF = safeStorage.getItem(STORAGE_FEED_KEY);
+        if (rawF) {
+          const parsedF = JSON.parse(rawF);
+          if (parsedF && Array.isArray(parsedF.items) && parsedF.items.length > 0) {
+            appState.items = parsedF.items;
+            appState.lastRefreshTime = parsedF.lastRefreshTime || '11:25';
+            appState.newItemsCount = parsedF.items.filter((i) => i.isNew).length;
+            return;
+          }
+        }
+      } catch (e) {}
+      appState.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+    }
+
+    function persistPortfolio() { safeStorage.setItem(STORAGE_PORTFOLIO_KEY, JSON.stringify({ fxRate: appState.fxRate, portfolio: appState.portfolio })); }
+    function persistLiveFeed() { safeStorage.setItem(STORAGE_FEED_KEY, JSON.stringify({ lastRefreshTime: appState.lastRefreshTime, items: appState.items })); }
+    function persistOttNews() { safeStorage.setItem(STORAGE_OTT_NEWS_KEY, JSON.stringify(appState.ottNews)); }
+    function persistSvodThreats() { safeStorage.setItem(STORAGE_SVOD_KEY, JSON.stringify(appState.svodThreats)); }
+    function persistArchive() { safeStorage.setItem(STORAGE_ARCHIVE_KEY, JSON.stringify(appState.archivedWorldIds)); }
+
+    function setEditorialProfile(profileId) {
+      if (!EDITORIAL_PROFILES[profileId]) return;
+      appState.editorialProfile = profileId;
+      safeStorage.setItem(STORAGE_CONTEXT_KEY, profileId);
+      renderActiveView();
+      showToast(`Marco editorial actualizado a "${EDITORIAL_PROFILES[profileId].label}".`, 'emerald');
+    }
+
+    /* =========================================================================
+       10. CÁLCULOS DE CARTERA, RELOJ Y CLIMA LOCAL
+       ========================================================================= */
+    function computePortfolioMetrics() {
+      const fx = appState.fxRate || DEFAULT_FX_RATE;
+      let totalEur = 0, weightedDailyNumerator = 0;
+      const catTotals = { cripto: 0, renta_variable: 0, renta_fija: 0 };
+
+      const enriched = appState.portfolio.map((h) => {
+        const nativeValue = h.qty * h.currentPrice;
+        const eurValue = h.currency === 'USD' ? nativeValue / fx : nativeValue;
+        totalEur += eurValue;
+        weightedDailyNumerator += eurValue * (h.change24h || 0);
+        if (catTotals[h.category] !== undefined) catTotals[h.category] += eurValue;
+
+        let pnlNative = null, pnlPct = null, breakEvenPct = null;
+        if (h.entryPrice !== null && h.entryPrice !== undefined && !h.isBond && h.entryPrice > 0) {
+          pnlNative = nativeValue - (h.qty * h.entryPrice);
+          pnlPct = ((h.currentPrice - h.entryPrice) / h.entryPrice) * 100;
+          breakEvenPct = h.currentPrice < h.entryPrice ? ((h.entryPrice - h.currentPrice) / h.currentPrice) * 100 : 0;
+        }
+        return { ...h, nativeValue, eurValue, pnlNative, pnlPct, breakEvenPct };
+      });
+
+      const items = enriched.map((h) => ({ ...h, weightPct: totalEur > 0 ? (h.eurValue / totalEur) * 100 : 0 }));
+      const byId = {};
+      items.forEach((it) => { byId[it.id] = it; });
+
+      return {
+        fx, totalEur,
+        totalDailyPct: totalEur > 0 ? weightedDailyNumerator / totalEur : 0,
+        catTotals, items, byId,
+        ethWeight: byId.ETH ? byId.ETH.weightPct : 0,
+        cryptoWeight: totalEur > 0 ? (catTotals.cripto / totalEur) * 100 : 0,
+        aiEnergyWeight: totalEur > 0 ? (((byId.SMH?.eurValue || 0) + (byId.ENR?.eurValue || 0) + (byId.CCJ?.eurValue || 0) + (byId.AMZN_BOND?.eurValue || 0) + (byId.NEE_BOND?.eurValue || 0)) / totalEur) * 100 : 0,
+        bondsUsdWeight: totalEur > 0 ? (catTotals.renta_fija / totalEur) * 100 : 0,
+        minorsEur: (byId.LTC?.eurValue || 0) + (byId.TRB?.eurValue || 0) + (byId.DOT?.eurValue || 0)
+      };
+    }
+
+    function applyTheme() {
+      const root = document.documentElement;
+      root.classList.toggle('light', appState.theme === 'light');
+      root.classList.toggle('dark', appState.theme !== 'light');
+      const iconEl = document.getElementById('theme-icon');
+      const labelEl = document.getElementById('theme-label');
+      if (appState.theme === 'light') {
+        if (iconEl) iconEl.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-amber)" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>`;
+        if (labelEl) labelEl.textContent = 'Editorial';
+      } else {
+        if (iconEl) iconEl.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-sky)" stroke-width="2.2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+        if (labelEl) labelEl.textContent = 'Obsidian';
+      }
+    }
+
+    function toggleTheme() {
+      appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+      safeStorage.setItem(STORAGE_THEME_KEY, appState.theme);
+      applyTheme();
+    }
+
+    function getMadridHHMMSS() {
+      try {
+        return new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date());
+      } catch (e) {
+        const d = new Date();
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+      }
+    }
+    function getMadridHHMM() { return getMadridHHMMSS().slice(0, 5); }
+
+    function getMadridDateLabel() {
+      try {
+        const raw = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date());
+        const clean = raw.replace(/\./g, '');
+        return clean.charAt(0).toUpperCase() + clean.slice(1);
+      } catch (e) {
+        return 'Mar, 1 dic 2026';
+      }
+    }
+
+    function updateRealTimeClock() {
+      const dateEl = document.getElementById('rt-date');
+      if (dateEl) dateEl.textContent = getMadridDateLabel();
+      const clockEl = document.getElementById('rt-clock');
+      if (clockEl) clockEl.textContent = getMadridHHMMSS();
+    }
+
+    function weatherCodeToSpanish(code) {
+      if (code === 0) return { desc: 'Despejado', icon: 'sun' };
+      if (code === 1) return { desc: 'Mayormente despejado', icon: 'sun' };
+      if (code === 2) return { desc: 'Parcialmente nublado', icon: 'partly' };
+      if (code === 3 || code === 45 || code === 48) return { desc: 'Nublado', icon: 'cloud' };
+      if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return { desc: 'Lluvia', icon: 'rain' };
+      return { desc: 'Parcialmente nublado', icon: 'partly' };
+    }
+
+    function getWeatherSVG(type, size = 14) {
+      if (type === 'sun') return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>`;
+      if (type === 'rain') return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2.2"><path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="M8 19v2M12 19v2M16 19v2"/></svg>`;
+      if (type === 'cloud') return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`;
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2.2"><path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2"/><path d="M16 20H7a5 5 0 1 1 4.9-6H16a3 3 0 0 1 0 6Z"/></svg>`;
+    }
+
+    function renderLocalWeather() {
+      const w = appState.weather;
+      const meta = weatherCodeToSpanish(w.code);
+      const tempEl = document.getElementById('weather-temp');
+      const descEl = document.getElementById('weather-desc');
+      const iconEl = document.getElementById('weather-icon');
+      const popEl = document.getElementById('weather-popover');
+      if (tempEl) tempEl.textContent = `${Math.round(w.temp)}°C`;
+      if (descEl) descEl.textContent = w.desc || meta.desc;
+      if (iconEl) iconEl.innerHTML = getWeatherSVG(meta.icon, 14);
+      if (popEl) {
+        popEl.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div><div class="font-display font-extrabold text-[0.86rem] c-main">Valencia</div><div class="t-badge c-muted">España · 39.4699, -0.3763</div></div>
+            <span class="badge ${w.isFallback ? 'b-amber' : 'b-emerald'}">${w.isFallback ? 'Respaldo local' : 'Open-Meteo Live'}</span>
+          </div>
+          <div class="flex items-center justify-between py-2 mb-2" style="border-top: 1px solid var(--border-hairline); border-bottom: 1px solid var(--border-hairline);">
+            <div class="flex items-center gap-2.5">
+              <div class="flex items-center justify-center rounded-xl" style="width:36px; height:36px; background:var(--bg-subtle); border:1px solid var(--border-hairline);">${getWeatherSVG(meta.icon, 20)}</div>
+              <div><div class="font-display font-extrabold text-base c-main tabular-nums">${fmt(w.temp, 1)} °C</div><div class="t-badge c-sub">${esc(w.desc)}</div></div>
+            </div>
+            <button type="button" onclick="fetchLocalWeather(true)" class="btn-pill" style="padding: 0.24rem 0.52rem;" title="Refrescar Open-Meteo">↻</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 tabular-nums">
+            <div class="surface-subtle p-2"><div class="t-badge c-muted">Sensación</div><div class="font-display font-bold text-xs c-main mt-0.5">${fmt(w.apparent, 1)} °C</div></div>
+            <div class="surface-subtle p-2"><div class="t-badge c-muted">Humedad</div><div class="font-display font-bold text-xs c-sky mt-0.5">${Math.round(w.humidity)}%</div></div>
+            <div class="surface-subtle p-2"><div class="t-badge c-muted">Viento</div><div class="font-display font-bold text-xs c-emerald mt-0.5">${fmt(w.wind, 1)} km/h</div></div>
+          </div>
+          <div class="flex items-center justify-between mt-2 t-badge c-muted tabular-nums"><span>Europe/Madrid</span><span>Act. ${esc(w.updatedAt)}</span></div>
+        `;
+      }
+    }
+
+    function toggleWeatherPopover(ev) {
+      if (ev) ev.stopPropagation();
+      const wrap = document.getElementById('weather-wrap');
+      const btn = document.getElementById('weather-capsule');
+      if (!wrap) return;
+      const isOpen = wrap.classList.toggle('open');
+      if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    function closeWeatherPopover() {
+      const wrap = document.getElementById('weather-wrap');
+      const btn = document.getElementById('weather-capsule');
+      if (wrap) wrap.classList.remove('open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    async function fetchLocalWeather(notifyUser = false) {
+      try {
+        const res = await fetchWithTimeout(LOCAL_WEATHER_API_URL, {}, 5000);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const cur = data && data.current;
+        if (!cur || typeof cur.temperature_2m !== 'number') throw new Error('Sin datos');
+        const wmo = weatherCodeToSpanish(cur.weather_code);
+        appState.weather = {
+          city: 'Valencia', region: 'Comunitat Valenciana · España',
+          temp: cur.temperature_2m,
+          apparent: typeof cur.apparent_temperature === 'number' ? cur.apparent_temperature : cur.temperature_2m,
+          humidity: typeof cur.relative_humidity_2m === 'number' ? cur.relative_humidity_2m : LOCAL_WEATHER_FALLBACK.humidity,
+          wind: typeof cur.wind_speed_10m === 'number' ? cur.wind_speed_10m : LOCAL_WEATHER_FALLBACK.wind,
+          code: cur.weather_code, desc: wmo.desc, isFallback: false, updatedAt: getMadridHHMM()
+        };
+        renderLocalWeather();
+        if (notifyUser) showToast(`Valencia actualizado: ${Math.round(cur.temperature_2m)}°C · ${wmo.desc}.`, 'emerald');
+        return true;
+      } catch (e) {
+        appState.weather = { city: 'Valencia', region: 'Comunitat Valenciana · España', ...LOCAL_WEATHER_FALLBACK, updatedAt: getMadridHHMM() };
+        renderLocalWeather();
+        if (notifyUser) showToast('Sin acceso a Open-Meteo: usando respaldo local de Valencia (13°C).', 'amber');
+        return false;
+      }
+    }
+
+    /* =========================================================================
+       11. ACTUALIZACIÓN EN VIVO, TELEMETRÍA Y NAVEGACIÓN
+       ========================================================================= */
+    function setLiveStepUI(activeStep, message) {
+      const txt = document.getElementById('live-status-text');
+      if (txt) txt.textContent = message;
+      [1, 2, 3].forEach((n) => {
+        const pill = document.getElementById(`step-pill-${n}`);
+        if (!pill) return;
+        pill.classList.remove('active', 'done');
+        if (n < activeStep) pill.classList.add('done');
+        else if (n === activeStep) pill.classList.add('active');
+      });
+    }
+
+    function updateLastRefreshDOM() {
+      const hdr = document.getElementById('header-last-update');
+      if (hdr) hdr.textContent = `Última act.: ${appState.lastRefreshTime}`;
+      const nav = document.getElementById('last-update-text');
+      if (nav) nav.textContent = `Última act.: ${appState.lastRefreshTime}`;
+      const badge = document.getElementById('new-items-badge');
+      if (badge) {
+        if (appState.newItemsCount > 0) {
+          badge.textContent = `+${appState.newItemsCount} NUEVO${appState.newItemsCount === 1 ? '' : 'S'}`;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+    }
+
+    async function triggerLiveNewsRefresh() {
+      if (appState.isRefreshing) return;
+      appState.isRefreshing = true;
+
+      const btn = document.getElementById('btn-live-refresh');
+      const icon = document.getElementById('refresh-icon');
+      const label = document.getElementById('refresh-label');
+      const banner = document.getElementById('live-status-banner');
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('spin');
+      if (label) label.textContent = 'Actualizando...';
+      if (banner) banner.classList.add('visible');
+
+      let weatherLive = false, ottAdded = 0;
+      try {
+        setLiveStepUI(1, 'Paso 1/3 · Consultando clima real de Valencia (Open-Meteo)...');
+        weatherLive = await fetchLocalWeather(false);
+
+        setLiveStepUI(2, 'Paso 2/3 · Consultando titulares públicos del sector OTT...');
+        ottAdded = await fetchOttRssFeed(true);
+
+        setLiveStepUI(3, 'Paso 3/3 · Sincronizando marcas temporales y tablero...');
+        appState.lastRefreshTime = getMadridHHMM();
+        appState.newItemsCount = ottAdded;
+        persistLiveFeed();
+        renderAll();
+      } catch (e) {
+        appState.lastRefreshTime = getMadridHHMM();
+        renderAll();
+      } finally {
+        appState.isRefreshing = false;
+        if (btn) btn.disabled = false;
+        if (icon) icon.classList.remove('spin');
+        if (label) label.textContent = 'Actualizar';
+        if (banner) banner.classList.remove('visible');
+        updateLastRefreshDOM();
+        const wTxt = weatherLive ? `Valencia ${Math.round(appState.weather.temp)}°C` : 'Valencia respaldo 13°C';
+        showToast(
+          ottAdded > 0
+            ? `${wTxt} · +${ottAdded} titulares OTT/IP añadidos vía RSS.`
+            : `${wTxt} · Tablero sincronizado. Puedes usar "Copiar Prompt Diario" + "Importar JSON" en el Módulo 5.`,
+          ottAdded > 0 ? 'emerald' : 'sky'
+        );
+      }
+    }
+
+    function toggleSecondaryTelemetry() {
+      appState.secondaryTelemetryOpen = !appState.secondaryTelemetryOpen;
+      document.getElementById('secondary-telemetry-panel')?.classList.toggle('open', appState.secondaryTelemetryOpen);
+      const chev = document.getElementById('sec-tel-chevron');
+      if (chev) chev.style.transform = appState.secondaryTelemetryOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function renderTelemetry() {
+      const m = computePortfolioMetrics();
+      const byId = m.byId;
+      const fxReadout = document.getElementById('nav-fx-readout');
+      if (fxReadout) fxReadout.textContent = fmt(m.fx, 4);
+
+      const primaryChips = [
+        { isTotal: true, label: 'Cartera Total', val: `${fmt(m.totalEur, 2)} €`, chg: m.totalDailyPct, spark: [1000, 1000, 1000, 1000, 1000, 1000, m.totalEur] },
+        { label: 'SMH', sub: 'MI', val: `${fmt(byId.SMH.currentPrice, 2)} €`, chg: byId.SMH.change24h, spark: byId.SMH.spark },
+        { label: 'ENR', sub: 'DE', val: `${fmt(byId.ENR.currentPrice, 2)} €`, chg: byId.ENR.change24h, spark: byId.ENR.spark },
+        { label: 'CCJ', sub: 'US', val: `${fmt(byId.CCJ.currentPrice, 2)} $`, chg: byId.CCJ.change24h, spark: byId.CCJ.spark },
+        { label: 'ETH', val: `${fmt(byId.ETH.currentPrice, 0)} €`, chg: byId.ETH.change24h, spark: byId.ETH.spark },
+        { label: 'BTC', val: `${fmt(byId.BTC.currentPrice, 0)} €`, chg: byId.BTC.change24h, spark: byId.BTC.spark },
+        { label: 'EUR/USD', val: fmt(m.fx, 4), chg: 0.14, spark: [1.092, 1.094, 1.093, 1.096, 1.097, 1.097, m.fx] },
+        { label: 'Brent', val: `${fmt(MARKET_BENCHMARKS.brent.price, 2)} $`, chg: MARKET_BENCHMARKS.brent.change24h, spark: MARKET_BENCHMARKS.brent.spark },
+        { label: 'U3O8', val: `${fmt(MARKET_BENCHMARKS.uranium.price, 2)} $`, chg: MARKET_BENCHMARKS.uranium.change24h, spark: MARKET_BENCHMARKS.uranium.spark }
+      ];
+
+      const strip = document.getElementById('primary-telemetry-strip');
+      if (strip) {
+        strip.innerHTML = primaryChips.map((c) => {
+          const pos = c.chg >= 0;
+          return `
+            <div class="tel-chip tabular-nums ${c.isTotal ? 'primary-total' : ''}">
+              <div>
+                <div class="flex items-center gap-1 leading-none">
+                  <span class="font-display font-extrabold text-[0.72rem] c-main">${esc(c.label)}</span>
+                  ${c.sub ? `<span class="text-[0.62rem] c-muted font-semibold">${esc(c.sub)}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1.5 mt-0.5 leading-none">
+                  <span class="font-semibold text-[0.75rem] c-sub">${esc(c.val)}</span>
+                  <span class="font-bold text-[0.68rem] ${pos ? 'c-emerald' : 'c-rose'}">${fmtPct(c.chg)}</span>
+                </div>
+              </div>
+              ${renderSparklineSVG(c.spark, pos, 40, 15)}
+            </div>
+          `;
+        }).join('');
+      }
+
+      const minorsEl = document.getElementById('sec-minor-holdings');
+      if (minorsEl) {
+        minorsEl.innerHTML = ['LTC', 'TRB', 'DOT'].map((id) => {
+          const a = byId[id];
+          if (!a) return '';
+          return `<div class="flex items-center justify-between"><span class="c-main font-semibold">${a.ticker} <span class="c-muted font-normal">(${fmt(a.eurValue, 2)}€)</span></span><div><span class="c-sub">${fmt(a.currentPrice, id === 'DOT' ? 4 : 2)} $</span><strong class="${a.change24h >= 0 ? 'c-emerald' : 'c-rose'} ml-1.5">${fmtPct(a.change24h)}</strong></div></div>`;
+        }).join('');
+      }
+
+      const watchEl = document.getElementById('sec-crypto-watch');
+      if (watchEl) {
+        watchEl.innerHTML = ['BNB', 'SOL'].map((sym) => {
+          const entry = appState.cryptoWatch[sym];
+          return `<div class="flex items-center justify-between"><span class="c-main font-semibold">${sym}</span><div><span class="c-sub">${fmt(entry.priceUsd, 2)} $</span><strong class="${entry.change24h >= 0 ? 'c-emerald' : 'c-rose'} ml-1.5">${fmtPct(entry.change24h)}</strong></div></div>`;
+        }).join('');
+      }
+    }
+
+    function renderNavTabs() {
+      const wrap = document.getElementById('nav-tabs');
+      if (!wrap) return;
+      wrap.innerHTML = TABS.map((t) => {
+        const countNew = t.id === 'ott_ip'
+          ? appState.ottNews.filter((i) => i.isNew).length
+          : appState.items.filter((i) => (t.id === 'pulso' ? i.isNew : i.module === t.id && i.isNew)).length;
+        return `<button type="button" onclick="switchTab('${t.id}')" class="tab-btn ${appState.activeTab === t.id ? 'active' : ''}"><span>${esc(t.label)}</span>${countNew > 0 ? `<span class="badge b-nuevo" style="padding:0.08rem 0.36rem; font-size:0.62rem;">+${countNew}</span>` : ''}</button>`;
+      }).join('');
+    }
+
+    function switchTab(tabId) {
+      appState.activeTab = tabId;
+      renderNavTabs();
+      renderActiveView();
+    }
+
+    /* =========================================================================
+       12. TARJETAS Y VISTAS (PULSO, ECONOMÍA, TECH, DISEÑO, VIDEOJUEGOS)
+       ========================================================================= */
+    function renderEpistemicBadge(item) {
+      if (item.epistemicStatus === 'EARLY_SIGNAL') return `<span class="badge b-amber">Señal temprana · ${item.sourcesCount} f.</span>`;
+      if (item.epistemicStatus === 'RESOLVED') return `<span class="badge b-sky">Resuelto por evidencia · ${item.sourcesCount} f.</span>`;
+      return `<span class="badge b-emerald">Verificado · ${item.sourcesCount} f.</span>`;
+    }
+
+    function renderItemCard(item) {
+      const showHypeMeter = typeof item.hypeScore === 'number' && typeof item.evidenceScore === 'number';
+      const scopeBadge = item.scope === 'ES_UE' ? `<span class="badge b-indigo">[ES/UE]</span>` : `<span class="badge b-neutral">[GLOBAL]</span>`;
+      const vTone = item.verdict ? item.verdict.tone : 'indigo';
+      const vBadgeClass = vTone === 'emerald' ? 'b-emerald' : vTone === 'amber' ? 'b-amber' : vTone === 'rose' ? 'b-rose' : vTone === 'sky' ? 'b-sky' : 'b-indigo';
+
+      return `
+        <article class="bento-card interactive flex flex-col justify-between ${item.epistemicStatus === 'EARLY_SIGNAL' ? 'early-signal' : ''}">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${item.isNew ? `<span class="badge b-nuevo">NUEVO</span>` : ''}
+                ${scopeBadge}
+                ${renderEpistemicBadge(item)}
+                <span class="badge b-neutral">${esc(item.subcat)}</span>
+              </div>
+              <span class="t-badge c-muted tabular-nums">${esc(item.dateLabel)}</span>
+            </div>
+            <h3 class="font-display font-bold t-card-title c-main mb-1.5">${esc(item.title)}</h3>
+            <p class="t-body c-sub">${esc(item.factSummary)}</p>
+            ${showHypeMeter ? `
+              <div class="surface-subtle p-2.5 mt-2.5 tabular-nums">
+                <div class="flex items-center justify-between t-badge mb-1"><span class="c-muted font-semibold">Termómetro Hype vs. Evidencia</span><span class="font-display font-bold c-emerald">Evidencia ${item.evidenceScore}/100</span></div>
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex items-center gap-2"><span class="t-badge c-muted w-14">Hype</span><div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background: var(--bg-subtle-hover);"><div class="h-full rounded-full" style="width:${item.hypeScore}%; background: linear-gradient(90deg, #F59E0B, #FB7185);"></div></div><span class="t-badge font-bold c-amber w-7 text-right">${item.hypeScore}</span></div>
+                  <div class="flex items-center gap-2"><span class="t-badge c-muted w-14">Evidencia</span><div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background: var(--bg-subtle-hover);"><div class="h-full rounded-full" style="width:${item.evidenceScore}%; background: linear-gradient(90deg, #0EA5E9, #10B981);"></div></div><span class="t-badge font-bold c-emerald w-7 text-right">${item.evidenceScore}</span></div>
+                </div>
+              </div>
+            ` : ''}
+            ${item.verdict ? `
+              <div class="verdict-box tone-${vTone}">
+                <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1"><span class="badge ${vBadgeClass}">${esc(item.verdict.stance)}</span><span class="t-badge c-muted tabular-nums">Confianza: <strong class="c-main">${esc(item.verdict.confidence)} (${item.verdict.confidencePct}%)</strong></span></div>
+                <p class="t-meta c-sub">${esc(item.verdict.rationale)}</p>
+                <div class="mt-1.5 pt-1.5 t-badge c-muted" style="border-top: 1px dashed var(--border-hairline);"><strong class="c-amber">Invalidación:</strong> ${esc(item.verdict.invalidation)}</div>
+              </div>
+            ` : ''}
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 pt-2" style="border-top: 1px solid var(--border-hairline);">
+            <div class="flex flex-wrap items-center gap-1">${(item.affectedAssets || []).map((a) => `<span class="badge b-violet">Dominó → ${esc(a)}</span>`).join('')}</div>
+            <button type="button" onclick="openDrawer('${esc(item.id)}')" class="btn-pill c-indigo font-display">Indagar más (4 capas) →</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function archiveExpiredWorldAgenda() {
+      const toArchive = DEFAULT_WORLD_AGENDA.filter((w) => w.expirable).map((w) => w.id);
+      appState.archivedWorldIds = Array.from(new Set([...appState.archivedWorldIds, ...toArchive]));
+      persistArchive();
+      renderActiveView();
+      showToast('Ciclos extranjeros finalizados archivados.', 'emerald');
+    }
+
+    function restoreWorldAgenda() {
+      appState.archivedWorldIds = [];
+      persistArchive();
+      renderActiveView();
+      showToast('Radar Mundial restaurado.', 'sky');
+    }
+
+    function selectDominoNode(type, id) {
+      appState.dominoSelection = { type, id };
+      renderDominoSection();
+    }
+
+    function renderDominoSection() {
+      const container = document.getElementById('domino-graph-root');
+      if (!container) return;
+      const sel = appState.dominoSelection;
+      const activeFactors = sel.type === 'factor' ? new Set([sel.id]) : new Set(DOMINO_FACTORS.filter((f) => f.assets.includes(sel.id)).map((f) => f.id));
+      const activeAssets = sel.type === 'asset' ? new Set([sel.id]) : new Set((DOMINO_FACTORS.find((f) => f.id === sel.id)?.assets) || []);
+
+      const fCoords = DOMINO_FACTORS.map((f, i) => ({ ...f, x: 14, y: 12 + i * 50, w: 224, h: 40 }));
+      const aCoords = DOMINO_ASSETS.map((a, i) => ({ ...a, x: 454, y: 12 + i * 50, w: 212, h: 40 }));
+      const toneHex = { indigo: '#818CF8', sky: '#38BDF8', emerald: '#34D399', amber: '#FBBF24', rose: '#FB7185' };
+
+      function bezierPoint(t, x1, y1, cx1, cx2, x2, y2) {
+        const mt = 1 - t;
+        return {
+          x: mt*mt*mt*x1 + 3*mt*mt*t*cx1 + 3*mt*t*t*cx2 + t*t*t*x2,
+          y: mt*mt*mt*y1 + 3*mt*mt*t*y1 + 3*mt*t*t*y2 + t*t*t*y2
+        };
+      }
+
+      let pathsSvg = '', activeMarkersSvg = '';
+      fCoords.forEach((f) => {
+        f.assets.forEach((aId) => {
+          const a = aCoords.find((x) => x.id === aId);
+          if (!a) return;
+          const isActive = (sel.type === 'factor' && sel.id === f.id) || (sel.type === 'asset' && sel.id === a.id);
+          const imp = f.impacts[aId] || { dir: 'mixed', why: '' };
+          const meta = DOMINO_IMPACT_META[imp.dir] || DOMINO_IMPACT_META.mixed;
+          const x1 = f.x + f.w, y1 = f.y + f.h / 2, x2 = a.x, y2 = a.y + a.h / 2;
+          const cx1 = x1 + 88, cx2 = x2 - 88;
+          pathsSvg += `<path class="domino-path" d="M ${x1} ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, ${x2} ${y2}" fill="none" stroke="${meta.color}" ${imp.dir === 'mixed' ? 'stroke-dasharray="5 3.5"' : ''} stroke-width="${isActive ? 2.7 : 1.35}" stroke-opacity="${isActive ? 0.96 : 0.28}"></path>`;
+          if (isActive) {
+            const pt = bezierPoint(sel.type === 'factor' ? 0.72 : 0.28, x1, y1, cx1, cx2, x2, y2);
+            activeMarkersSvg += `<g style="pointer-events:none;"><circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="9.5" fill="var(--bg-surface-solid)" stroke="${meta.color}" stroke-width="1.8" /><text x="${pt.x.toFixed(1)}" y="${(pt.y + 3.8).toFixed(1)}" text-anchor="middle" fill="${meta.color}" font-size="11.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">${meta.symbol}</text></g>`;
+          }
+        });
+      });
+
+      const factorsSvg = fCoords.map((f) => {
+        const isActive = activeFactors.has(f.id), col = toneHex[f.tone];
+        return `<g class="domino-node" opacity="${isActive ? 1 : 0.42}" onclick="selectDominoNode('factor','${f.id}')" onmouseenter="selectDominoNode('factor','${f.id}')"><rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="10" fill="${isActive ? 'rgba(99,102,241,0.16)' : 'rgba(148,163,184,0.08)'}" stroke="${isActive ? col : 'rgba(148,163,184,0.22)'}" stroke-width="${isActive ? 1.6 : 1}" /><circle cx="${f.x + 13}" cy="${f.y + 20}" r="4" fill="${col}" /><text x="${f.x + 24}" y="${f.y + 17}" fill="currentColor" font-size="11" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">${esc(f.label)}</text><text x="${f.x + 24}" y="${f.y + 31}" fill="var(--text-muted)" font-size="9.4" font-family="Inter, sans-serif">${esc(f.sub)}</text></g>`;
+      }).join('');
+
+      const assetsSvg = aCoords.map((a) => {
+        const isActive = activeAssets.has(a.id), col = toneHex[a.tone];
+        return `<g class="domino-node" opacity="${isActive ? 1 : 0.42}" onclick="selectDominoNode('asset','${a.id}')" onmouseenter="selectDominoNode('asset','${a.id}')"><rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" rx="10" fill="${isActive ? 'rgba(16,185,129,0.15)' : 'rgba(148,163,184,0.08)'}" stroke="${isActive ? col : 'rgba(148,163,184,0.22)'}" stroke-width="${isActive ? 1.6 : 1}" /><circle cx="${a.x + 13}" cy="${a.y + 20}" r="4" fill="${col}" /><text x="${a.x + 24}" y="${a.y + 17}" fill="currentColor" font-size="11" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">${esc(a.label)}</text><text x="${a.x + 24}" y="${a.y + 31}" fill="var(--text-muted)" font-size="9.4" font-family="Inter, sans-serif">${esc(a.sub)}</text></g>`;
+      }).join('');
+
+      let detailHtml = '';
+      if (sel.type === 'factor') {
+        const f = DOMINO_FACTORS.find((x) => x.id === sel.id) || DOMINO_FACTORS[0];
+        detailHtml = `<div><div class="flex flex-wrap items-center justify-between gap-2 mb-1.5"><span class="badge b-indigo">Catalizador Dinámico</span><span class="badge b-emerald">${esc(f.stance)}</span></div><h4 class="font-display font-extrabold text-sm c-main mb-1">${esc(f.label)}</h4><p class="t-meta c-sub mb-2.5">${esc(f.mechanism)}</p><div class="flex flex-col gap-1.5">${f.assets.map((id) => {
+          const imp = f.impacts[id] || { dir: 'mixed', why: '' }, meta = DOMINO_IMPACT_META[imp.dir] || DOMINO_IMPACT_META.mixed, aObj = DOMINO_ASSETS.find((x) => x.id === id);
+          return `<button type="button" onclick="selectDominoNode('asset','${id}')" class="text-left surface-subtle p-2 cursor-pointer" style="border-left: 3px solid ${meta.color};"><div class="flex items-center justify-between gap-2 mb-0.5"><span class="font-display font-bold t-meta c-main">${esc(aObj ? aObj.label : id)}</span><span class="badge ${meta.badgeClass}">${meta.symbol} ${esc(meta.label)}</span></div><div class="t-badge c-sub leading-snug">${esc(imp.why)}</div></button>`;
+        }).join('')}</div></div>`;
+      } else {
+        const a = DOMINO_ASSETS.find((x) => x.id === sel.id) || DOMINO_ASSETS[0];
+        const factors = DOMINO_FACTORS.filter((f) => f.assets.includes(a.id));
+        detailHtml = `<div><div class="flex flex-wrap items-center justify-between gap-2 mb-1.5"><span class="badge b-emerald">Activo en Cartera</span><span class="badge b-neutral">${factors.length} catalizadores activos</span></div><h4 class="font-display font-extrabold text-sm c-main mb-1">${esc(a.label)}</h4><p class="t-meta c-muted mb-2.5">${esc(a.sub)}</p><div class="flex flex-col gap-1.5">${factors.map((f) => {
+          const imp = f.impacts[a.id] || { dir: 'mixed', why: '' }, meta = DOMINO_IMPACT_META[imp.dir] || DOMINO_IMPACT_META.mixed;
+          return `<button type="button" onclick="selectDominoNode('factor','${f.id}')" class="text-left surface-subtle p-2 cursor-pointer" style="border-left: 3px solid ${meta.color};"><div class="flex items-center justify-between gap-2 mb-0.5"><span class="t-meta font-bold c-main">${esc(f.label)}</span><span class="badge ${meta.badgeClass}">${meta.symbol} ${esc(meta.label)}</span></div><div class="t-badge c-sub leading-snug">${esc(imp.why)}</div></button>`;
+        }).join('')}</div></div>`;
+      }
+
+      container.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch"><div class="lg:col-span-7 surface-subtle p-2.5 flex flex-col justify-between overflow-x-auto"><div class="flex items-center justify-between px-1 mb-1 t-badge c-muted"><span>Catalizadores Macro / España / Tech</span><span>Posiciones en Cartera</span></div><svg viewBox="0 0 680 264" class="w-full h-auto c-main" style="min-width: 500px;">${pathsSvg}${activeMarkersSvg}${factorsSvg}${assetsSvg}</svg><div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 mt-1.5 px-1 t-badge" style="border-top: 1px solid var(--border-hairline);"><span class="inline-flex items-center gap-1.5 c-sub"><span style="display:inline-block;width:16px;height:2.5px;background:#34D399;"></span><strong class="c-emerald">+ Positivo</strong></span><span class="inline-flex items-center gap-1.5 c-sub"><span style="display:inline-block;width:16px;border-top:2.5px dashed #FBBF24;"></span><strong class="c-amber">± Mixto / Condicional</strong></span><span class="inline-flex items-center gap-1.5 c-sub"><span style="display:inline-block;width:16px;height:2.5px;background:#FB7185;"></span><strong class="c-rose">− Negativo</strong></span></div></div><div class="lg:col-span-5 surface-subtle p-3 flex flex-col justify-between">${detailHtml}</div></div>`;
+    }
+
+    function renderPulsoView() {
+      const visibleAgenda = DEFAULT_WORLD_AGENDA.filter((w) => !appState.archivedWorldIds.includes(w.id));
+      const hasExpirableVisible = visibleAgenda.some((w) => w.expirable);
+      const hasArchived = appState.archivedWorldIds.length > 0;
+      const top5Items = appState.items.filter((i) => i.top5 || i.isNew).slice(0, 6);
+
+      return `
+        <div class="flex flex-col gap-3">
+          <section class="bento-card">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-2.5">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-0.5"><h2 class="font-display font-extrabold t-section c-main">Radar de Actualidad Mundial Dinámica</h2><span class="badge b-rose">Prioridad 1: España</span><span class="badge b-sky">Sin conflictos congelados</span></div>
+                <p class="t-meta c-muted">Evalúa en cada ciclo los eventos mundiales de mayor impacto real. En elecciones extranjeras aplica la regla de 3 hitos (convocatoria → sondeos claros → resultado final) y luego caduca salvo recuentos o incidencias graves.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${hasExpirableVisible ? `<button type="button" onclick="archiveExpiredWorldAgenda()" class="btn-primary-live">Archivar caducados</button>` : ''}
+                ${hasArchived ? `<button type="button" onclick="restoreWorldAgenda()" class="btn-pill">Ver archivados (${appState.archivedWorldIds.length})</button>` : ''}
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+              ${visibleAgenda.map((w) => `
+                <div class="surface-subtle p-3 flex flex-col justify-between gap-2" style="border-left: 3px solid var(--accent-${w.tone});">
+                  <div>
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5"><span class="badge b-${w.tone}">${esc(w.priority)}</span><span class="badge ${w.expirable ? 'b-amber' : 'b-emerald'}">${esc(w.lifecycle)}</span></div>
+                    <h3 class="font-display font-bold t-meta c-main mb-1">${esc(w.title)}</h3>
+                    <p class="t-badge c-sub leading-relaxed">${esc(w.summary)}</p>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-2" style="border-top: 1px solid var(--border-hairline);"><span class="t-badge c-muted">${esc(w.milestone)}</span><button type="button" onclick="openDrawer('${esc(w.linkedItemId)}')" class="btn-pill c-indigo" style="padding:0.18rem 0.5rem;">Ver ficha →</button></div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="bento-card">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div><h2 class="font-display font-extrabold t-section c-main">Mapa de Efecto Dominó Bidireccional</h2><p class="t-meta c-muted">Conecta catalizadores dinámicos (España, IA, energía rotativa, RAM, FX) con tus posiciones.</p></div>
+              <span class="badge b-indigo">Interactivo · 5×5 rutas</span>
+            </div>
+            <div id="domino-graph-root"></div>
+          </section>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <section class="lg:col-span-8 flex flex-col gap-2.5">
+              <div class="flex items-center justify-between"><div><h2 class="font-display font-extrabold t-section c-main">Briefing Ejecutivo · Pulso Diario</h2><p class="t-meta c-muted">Máxima relevancia filtrada en tus dominios prioritarios.</p></div><span class="badge b-emerald tabular-nums">${top5Items.length} fichas activas</span></div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${top5Items.map((it) => renderItemCard(it)).join('')}</div>
+            </section>
+            <aside class="lg:col-span-4 flex flex-col gap-3">
+              <div class="bento-card">
+                <div class="flex items-center justify-between mb-2"><h3 class="font-display font-extrabold t-section c-main">Watchlist · Hilos Activos</h3><span class="badge b-sky">Solo deltas</span></div>
+                <div class="flex flex-col gap-2">${ACTIVE_WATCHLIST.map((w) => `<button type="button" onclick="switchTab('${w.targetTab}')" class="text-left surface-subtle p-2.5 hover:opacity-90 cursor-pointer"><div class="flex items-center justify-between gap-2 mb-0.5"><span class="font-display font-bold t-meta c-main">${esc(w.title)}</span><span class="badge b-${w.tone}">${esc(w.module)}</span></div><p class="t-badge c-sub leading-relaxed">${esc(w.delta)}</p></button>`).join('')}</div>
+              </div>
+              <div class="bento-card">
+                <div class="flex items-center justify-between mb-2"><h3 class="font-display font-extrabold t-section c-main">Radar de Anomalías</h3><span class="badge b-amber">Serendipia ≤10%</span></div>
+                <div class="flex flex-col gap-2">${ANOMALY_RADAR.map((a) => `<div class="surface-subtle p-2.5"><div class="flex items-center justify-between gap-2 mb-1"><span class="badge b-amber">${esc(a.impact)}</span><span class="t-badge c-muted">${esc(a.sources)}</span></div><div class="font-display font-bold t-meta c-main mb-1">${esc(a.title)}</div><p class="t-badge c-sub leading-relaxed">${esc(a.detail)}</p></div>`).join('')}</div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRadialRing(pct, label, sub, toneColor, statusText) {
+      const clamped = Math.max(0, Math.min(100, pct)), r = 24, circ = 2 * Math.PI * r, offset = circ * (1 - clamped / 100);
+      return `<div class="surface-subtle p-2.5 flex items-center gap-2.5 tabular-nums"><svg width="58" height="58" viewBox="0 0 60 60" class="shrink-0"><circle cx="30" cy="30" r="${r}" fill="none" stroke="var(--border-hairline)" stroke-width="5.5" /><circle cx="30" cy="30" r="${r}" fill="none" stroke="${toneColor}" stroke-width="5.5" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 30 30)" /><text x="30" y="33.5" text-anchor="middle" fill="var(--text-main)" font-size="11" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">${Math.round(clamped)}%</text></svg><div class="min-w-0"><div class="font-display font-bold t-meta c-main truncate">${esc(label)}</div><div class="t-badge font-semibold" style="color:${toneColor};">${esc(statusText)}</div><div class="t-badge c-muted leading-snug mt-0.5">${esc(sub)}</div></div></div>`;
+    }
+
+    function renderDonutSVG(m) {
+      const cats = [
+        { key: 'cripto', label: 'Criptoactivos', val: m.catTotals.cripto, color: '#FBBF24' },
+        { key: 'renta_variable', label: 'Renta Variable y ETFs', val: m.catTotals.renta_variable, color: '#818CF8' },
+        { key: 'renta_fija', label: 'Renta Fija (Bonos USD)', val: m.catTotals.renta_fija, color: '#34D399' }
+      ];
+      const total = m.totalEur || 1, r = 56, circ = 2 * Math.PI * r;
+      let acc = 0;
+      const segments = cats.map((c) => {
+        const dash = (c.val / total) * circ, gap = circ - dash, rot = -90 + (acc / total) * 360;
+        acc += c.val;
+        const hovered = appState.hoveredDonutCat === c.key;
+        return `<circle cx="76" cy="76" r="${r}" fill="none" stroke="${c.color}" stroke-width="${hovered ? 18 : 14}" stroke-dasharray="${dash.toFixed(2)} ${gap.toFixed(2)}" transform="rotate(${rot.toFixed(2)} 76 76)" style="cursor:pointer;" opacity="${appState.hoveredDonutCat && !hovered ? 0.35 : 1}" onmouseenter="setDonutHover('${c.key}')" onmouseleave="setDonutHover(null)" />`;
+      }).join('');
+      const activeCat = cats.find((c) => c.key === appState.hoveredDonutCat);
+      return `<div class="flex flex-col sm:flex-row items-center gap-3 tabular-nums"><svg width="152" height="152" viewBox="0 0 152 152" class="shrink-0"><circle cx="76" cy="76" r="${r}" fill="none" stroke="var(--bg-subtle)" stroke-width="14" />${segments}<text x="76" y="68" text-anchor="middle" fill="var(--text-muted)" font-size="9.5" font-weight="600">${esc(activeCat ? activeCat.label.split(' ')[0] : 'Cartera Total')}</text><text x="76" y="84" text-anchor="middle" fill="var(--text-main)" font-size="15" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">${esc(activeCat ? fmt(activeCat.val, 0) + ' €' : fmt(m.totalEur, 0) + ' €')}</text><text x="76" y="98" text-anchor="middle" fill="var(--accent-sky)" font-size="9.5" font-weight="700">${esc(activeCat ? fmt((activeCat.val / total) * 100, 1) + '%' : '10 activos')}</text></svg><div class="flex-1 w-full flex flex-col gap-1.5">${cats.map((c) => `<div class="surface-subtle p-2 flex items-center justify-between gap-2 cursor-pointer" onmouseenter="setDonutHover('${c.key}')" onmouseleave="setDonutHover(null)"><div class="flex items-center gap-2"><span class="dot" style="background:${c.color};"></span><span class="t-meta font-semibold c-main">${esc(c.label)}</span></div><div class="text-right"><span class="font-display font-bold t-meta c-main">${fmt(c.val, 2)} €</span><span class="t-badge c-muted ml-1">${fmt((c.val / total) * 100, 1)}%</span></div></div>`).join('')}</div></div>`;
+    }
+
+    function setDonutHover(catKey) { appState.hoveredDonutCat = catKey; const el = document.getElementById('eco-donut-wrap'); if (el) el.innerHTML = renderDonutSVG(computePortfolioMetrics()); }
+
+    function updateSimulator(field, value) {
+      if (field === 'def') { appState.simEthToDefPct = Number(value); if (appState.simEthToDefPct + appState.simEthToBtcPct > 70) appState.simEthToBtcPct = Math.max(0, 70 - appState.simEthToDefPct); }
+      else if (field === 'btc') { appState.simEthToBtcPct = Number(value); if (appState.simEthToDefPct + appState.simEthToBtcPct > 70) appState.simEthToDefPct = Math.max(0, 70 - appState.simEthToBtcPct); }
+      else if (field === 'minors') appState.simConsolidateMinors = Boolean(value);
+      renderSimulatorDOM();
+    }
+
+    function renderSimulatorDOM() {
+      const root = document.getElementById('rotation-simulator-root');
+      if (!root) return;
+      const m = computePortfolioMetrics(), total = m.totalEur || 1;
+      const ethEur = m.byId.ETH?.eurValue || 0, btcEur = m.byId.BTC?.eurValue || 0;
+      const moveToDef = ethEur * (appState.simEthToDefPct / 100), moveToBtc = ethEur * (appState.simEthToBtcPct / 100), moveMinors = appState.simConsolidateMinors ? m.minorsEur : 0;
+      const rows = [
+        { label: 'ETH', cur: m.ethWeight, sim: ((ethEur - moveToDef - moveToBtc) / total) * 100, color: '#FBBF24' },
+        { label: 'BTC', cur: (btcEur / total) * 100, sim: ((btcEur + moveToBtc + moveMinors) / total) * 100, color: '#38BDF8' },
+        { label: 'RV / Defensivo', cur: (m.catTotals.renta_variable / total) * 100, sim: ((m.catTotals.renta_variable + moveToDef) / total) * 100, color: '#818CF8' },
+        { label: 'LTC+TRB+DOT', cur: (m.minorsEur / total) * 100, sim: ((m.minorsEur - moveMinors) / total) * 100, color: '#FB7185' },
+        { label: 'Renta Fija', cur: (m.catTotals.renta_fija / total) * 100, sim: (m.catTotals.renta_fija / total) * 100, color: '#34D399' }
+      ];
+      root.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 tabular-nums"><div class="flex flex-col gap-2.5"><div class="surface-subtle p-2.5"><div class="flex justify-between t-meta mb-1"><span class="c-sub font-semibold">Rotar ETH → ETF Defensivo / RV</span><strong class="c-indigo">${appState.simEthToDefPct}% (${fmt(moveToDef, 0)} €)</strong></div><input type="range" min="0" max="60" step="5" value="${appState.simEthToDefPct}" oninput="updateSimulator('def', this.value)" class="w-full" /></div><div class="surface-subtle p-2.5"><div class="flex justify-between t-meta mb-1"><span class="c-sub font-semibold">Rotar ETH → BTC</span><strong class="c-sky">${appState.simEthToBtcPct}% (${fmt(moveToBtc, 0)} €)</strong></div><input type="range" min="0" max="60" step="5" value="${appState.simEthToBtcPct}" oninput="updateSimulator('btc', this.value)" class="w-full" /></div><label class="surface-subtle p-2.5 flex items-center justify-between gap-2 cursor-pointer"><div><div class="t-meta font-semibold c-main">Consolidar LTC + TRB + DOT → BTC</div><div class="t-badge c-muted">Elimina 3 posiciones residuales (${fmt(m.minorsEur, 2)} €)</div></div><input type="checkbox" ${appState.simConsolidateMinors ? 'checked' : ''} onchange="updateSimulator('minors', this.checked)" class="w-4 h-4 accent-indigo-500" /></label></div><div class="surface-subtle p-3 flex flex-col justify-between gap-2"><div class="flex items-center justify-between t-badge c-muted"><span class="font-display font-bold c-main">Actual vs. Simulada</span><span>Gris: Actual · Color: Simulada</span></div><div class="flex flex-col gap-2">${rows.map((r) => `<div><div class="flex justify-between t-badge mb-0.5"><span class="font-semibold c-main">${esc(r.label)}</span><span class="c-muted">${fmt(r.cur, 1)}% → <strong class="c-main">${fmt(r.sim, 1)}%</strong></span></div><div class="h-1.5 rounded-full overflow-hidden mb-0.5" style="background: var(--bg-subtle-hover);"><div class="h-full rounded-full" style="width:${Math.min(100, r.cur)}%; background: var(--text-muted); opacity:0.55;"></div></div><div class="h-1.5 rounded-full overflow-hidden" style="background: var(--bg-subtle-hover);"><div class="h-full rounded-full" style="width:${Math.min(100, r.sim)}%; background:${r.color};"></div></div></div>`).join('')}</div></div></div>`;
+    }
+
+    function setEcoSubcat(sub) { appState.ecoSubcat = sub; renderActiveView(); }
+
+    function renderEconomiaView() {
+      const m = computePortfolioMetrics();
+      const ecoItems = appState.items.filter((i) => i.module === 'economia');
+      const subcats = ['Todas', ...new Set(ecoItems.map((i) => i.subcat))];
+      const visibleEco = appState.ecoSubcat === 'Todas' ? ecoItems : ecoItems.filter((i) => i.subcat === appState.ecoSubcat);
+
+      return `
+        <div class="flex flex-col gap-3">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <section class="bento-card lg:col-span-5"><div class="flex items-center justify-between mb-2"><h2 class="font-display font-extrabold t-section c-main">Composición de Cartera</h2><button type="button" onclick="openPortfolioModal()" class="btn-pill" style="padding:0.22rem 0.55rem;">Editar</button></div><div id="eco-donut-wrap">${renderDonutSVG(m)}</div></section>
+            <section class="bento-card lg:col-span-7"><div class="flex items-center justify-between mb-2"><h2 class="font-display font-extrabold t-section c-main">Diagnóstico Cuantitativo de Riesgos (España)</h2><span class="badge b-amber">Perfil Mixto</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${renderRadialRing(m.ethWeight, 'Concentración ETH', 'Objetivo sano ≤35% · Cripto total ' + fmt(m.cryptoWeight, 1) + '%', '#FBBF24', m.ethWeight > 40 ? 'Riesgo Alto' : 'Controlado')}${renderRadialRing(m.aiEnergyWeight, 'Clúster IA + Energía', 'SMH + ENR + CCJ + Bonos AMZN/NEE correlacionados', '#818CF8', 'Correlación Elevada')}${renderRadialRing(Math.min(100, m.bondsUsdWeight * 4), 'Riesgo FX EUR/USD', 'Cupones 4,7%–4,9% USD expuestos si EUR/USD > 1,14', '#38BDF8', 'Vigilar ' + fmt(m.fx, 4))}${renderRadialRing(82, 'Escudo Fiscal España', 'SMH/ENR/CCJ en minusvalía: regla antiaplicación 2 meses', '#34D399', '30 días cierre IRPF')}</div></section>
+          </div>
+          <section class="bento-card">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2"><div><h2 class="font-display font-extrabold t-section c-main">Posiciones Abiertas, P&amp;L y Break-Even</h2><p class="t-meta c-muted">Conversión automática USD→EUR (${fmt(m.fx, 4)}).</p></div><button type="button" onclick="openPortfolioModal()" class="btn-pill c-emerald">Ajustar posiciones</button></div>
+            <div class="overflow-x-auto"><table class="nexo-table tabular-nums"><thead><tr><th>Activo</th><th>Cant.</th><th>Entrada</th><th>Actual</th><th>7d</th><th>Valor EUR</th><th>Peso</th><th>P&amp;L / Break-Even</th></tr></thead><tbody>${m.items.map((h) => {
+              const decP = h.id === 'DOT' ? 4 : 2, sym = h.currency === 'USD' ? '$' : '€', pos24 = h.change24h >= 0, qtyDec = h.id === 'BTC' ? 6 : h.isBond ? 0 : h.qty < 10 ? 4 : 2;
+              let pnlCell = `<span class="t-badge c-muted">Sin entrada</span>`;
+              if (h.isBond) pnlCell = `<span class="badge b-emerald">Cupón ${fmt(h.couponPct, 1)}% (${fmt(h.qty * h.couponPct / 100, 2)}$/año)</span>`;
+              else if (h.pnlPct !== null) {
+                const beBar = h.breakEvenPct > 0 ? Math.min(100, (h.breakEvenPct / 40) * 100) : 0;
+                pnlCell = `<div class="flex flex-col gap-0.5 min-w-[130px]"><strong class="t-badge ${h.pnlPct >= 0 ? 'c-emerald' : 'c-rose'}">${fmtPct(h.pnlPct)} (${fmt(h.pnlNative, 2)}${sym})</strong>${h.breakEvenPct > 0 ? `<div class="flex items-center gap-1.5"><div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background: var(--bg-subtle-hover);"><div class="h-full rounded-full" style="width:${beBar}%; background: var(--accent-amber);"></div></div><span class="t-badge c-amber">BE +${fmt(h.breakEvenPct, 1)}%</span></div>` : `<span class="t-badge c-emerald">En beneficios</span>`}</div>`;
+              }
+              return `<tr><td><div class="font-display font-bold c-main">${esc(h.ticker)}</div><div class="t-badge c-muted">${esc(h.name)}</div></td><td class="c-sub">${fmt(h.qty, qtyDec)}${h.isBond ? ' $' : ''}</td><td class="c-muted">${h.entryPrice !== null && !h.isBond ? `${fmt(h.entryPrice, decP)} ${sym}` : h.isBond ? '100 $ nom.' : '—'}</td><td><div class="font-semibold c-main">${h.isBond ? '100 $ nom.' : `${fmt(h.currentPrice, decP)} ${sym}`}</div><div class="t-badge ${pos24 ? 'c-emerald' : 'c-rose'}">${fmtPct(h.change24h)}</div></td><td>${renderSparklineSVG(h.spark, pos24, 44, 16)}</td><td class="font-display font-bold c-main">${fmt(h.eurValue, 2)} €</td><td><span class="badge b-neutral">${fmt(h.weightPct, 1)}%</span></td><td>${pnlCell}</td></tr>`;
+            }).join('')}</tbody></table></div>
+          </section>
+          <section class="bento-card"><div class="flex flex-wrap items-center justify-between gap-2 mb-2.5"><div><h2 class="font-display font-extrabold t-section c-main">Simulador Interactivo de Rotación</h2><p class="t-meta c-muted">Prueba escenarios sobre ETH y posiciones menores sin alterar tu cartera guardada.</p></div><span class="badge b-sky">Actual vs. Simulada</span></div><div id="rotation-simulator-root"></div></section>
+          <section class="bento-card"><div class="flex flex-wrap items-center justify-between gap-2 mb-2.5"><div><h2 class="font-display font-extrabold t-section c-main">Radar de Oportunidades</h2><p class="t-meta c-muted">Alternativas comparadas priorizando descorrelación.</p></div><span class="badge b-emerald">Búsqueda continua</span></div><div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">${OPPORTUNITIES.map((op) => `<div class="surface-subtle p-3 flex flex-col justify-between gap-2"><div><div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5"><span class="badge b-emerald">${esc(op.improvementPct)}</span><span class="badge b-${op.overlapTone}">${esc(op.overlap)}</span></div><h4 class="font-display font-bold t-meta c-main">${esc(op.name)}</h4><div class="t-badge c-muted mb-1.5">${esc(op.type)} · Confianza ${esc(op.confidence)}</div><p class="t-meta c-sub">${esc(op.catalyst)}</p></div><div class="pt-1.5 t-badge c-muted" style="border-top: 1px dashed var(--border-hairline);"><strong class="c-amber">Invalidación:</strong> ${esc(op.invalidation)}</div></div>`).join('')}</div></section>
+          <section class="flex flex-col gap-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-display font-extrabold t-section c-main">Inteligencia Económica, Política &amp; Veredictos</h2><div class="flex flex-wrap gap-1.5">${subcats.map((s) => `<button type="button" onclick="setEcoSubcat('${esc(s)}')" class="btn-pill ${appState.ecoSubcat === s ? 'c-indigo' : ''}" style="${appState.ecoSubcat === s ? 'border-color: var(--accent-indigo);' : ''}">${esc(s)}</button>`).join('')}</div></div><div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${visibleEco.map((it) => renderItemCard(it)).join('')}</div></section>
+        </div>
+      `;
+    }
+
+    function renderTecnologiaView() {
+      const items = appState.items.filter((i) => i.module === 'tecnologia');
+      return `<div class="flex flex-col gap-3"><section class="bento-card"><div class="flex flex-wrap items-center justify-between gap-2 mb-2.5"><div><h2 class="font-display font-extrabold t-section c-main">Semáforo de Ciclo Hardware UE (90 días)</h2><p class="t-meta c-muted">Monitor de precios reales en España/UE (RAM DDR5, GPUs y CPUs).</p></div><span class="badge b-indigo">[ES/UE] · EUR</span></div><div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 tabular-nums">${HARDWARE_CYCLES.map((hw) => { const isUp = hw.delta90d.startsWith('+'); return `<div class="surface-subtle p-3 flex flex-col justify-between gap-2"><div class="flex items-start justify-between gap-2"><div><div class="font-display font-bold t-meta c-main">${esc(hw.name)}</div><div class="font-display font-extrabold text-sm c-main mt-0.5">${esc(hw.priceNow)} <span class="t-badge ${isUp ? 'c-amber' : 'c-emerald'}">${esc(hw.delta90d)}</span></div></div><span class="badge b-${hw.tone}">${esc(hw.status)}</span></div><div class="py-1">${renderSparklineSVG(hw.series, !isUp, 190, 30)}</div><p class="t-badge c-sub leading-relaxed">${esc(hw.note)}</p></div>`; }).join('')}</div></section><div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${items.map((it) => renderItemCard(it)).join('')}</div></div>`;
+    }
+
+    function toggleDesignSilence() { appState.designSilenceMode = !appState.designSilenceMode; renderActiveView(); }
+
+    function renderDisenoView() {
+      const items = appState.items.filter((i) => i.module === 'diseno');
+      return `<div class="flex flex-col gap-3"><section class="bento-card flex flex-wrap items-center justify-between gap-2.5"><div><h2 class="font-display font-extrabold t-section c-main">3. Diseño · Adobe, Affinity &amp; Ecosistema Visual</h2><p class="t-meta c-muted">Si no hay señal real, aplica la Regla de Silencio para evitar relleno.</p></div><button type="button" onclick="toggleDesignSilence()" class="btn-pill ${appState.designSilenceMode ? 'c-amber' : 'c-emerald'}">Regla de Silencio: <strong>${appState.designSilenceMode ? 'ACTIVA' : 'Desactivada'}</strong></button></section>${appState.designSilenceMode ? `<section class="bento-card text-center py-8 px-4"><h3 class="font-display font-extrabold text-sm c-main mb-1">Sin novedades relevantes hoy en Diseño</h3><p class="t-body c-muted max-w-md mx-auto">NEXO suprimió actualizaciones menores y ruido promocional para proteger tu atención.</p></section>` : `<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${items.map((it) => renderItemCard(it)).join('')}</div>`}</div>`;
+    }
+
+    function renderVideojuegosView() {
+      const items = appState.items.filter((i) => i.module === 'videojuegos');
+      return `<div class="flex flex-col gap-3"><section class="bento-card flex flex-wrap items-center justify-between gap-2"><div><h2 class="font-display font-extrabold t-section c-main">4. Videojuegos · Gráficos, Físicas y Recepción Real</h2><p class="t-meta c-muted">PlayStation, GTA VI, RDR2, Dead by Daylight y lanzamientos de alto impacto.</p></div><span class="badge b-emerald">Medidor Hype vs. Evidencia activo</span></section><div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${items.map((it) => renderItemCard(it)).join('')}</div></div>`;
+    }
+
+    /* =========================================================================
+       13. MÓDULO 5: ACTUALIDAD OTT Y PROPIEDAD INTELECTUAL + MARCO EDITORIAL
+       ========================================================================= */
+    function getDailyOttPromptText() {
+      const profile = EDITORIAL_PROFILES[appState.editorialProfile] || EDITORIAL_PROFILES.periodistico;
+      return `${profile.preamble}
+
+TAREA DE SÍNTESIS INFORMATIVA:
+Resume las 5 noticias más recientes publicadas en prensa tecnológica especializada (como TorrentFreak), comunicados oficiales de la Alliance for Creativity and Entertainment (ACE), informes de propiedad intelectual y mercado audiovisual (EUIPO, MUSO) y noticias sobre resoluciones judiciales o bloqueos de red en España (OONI y prensa española).
+
+FORMATO DE SALIDA:
+Devuelve un array JSON válido compatible con el panel informativo NEXO con esta estructura:
+[
+  {
+    "date": "DD mes AAAA",
+    "title": "Titular periodístico objetivo en español",
+    "service": "Caso, empresa, resolución o ecosistema citado en la noticia",
+    "impact": "Impacto reportado en el mercado de streaming (Netflix, Prime Video, Disney+, Max, DAZN)",
+    "source": "Fuente pública verificada (ej. TorrentFreak, ACE, EUIPO, MUSO, OONI)",
+    "url": "https://enlace-a-la-noticia-publica",
+    "platforms": ["Netflix", "Prime Video", "Disney+", "Max", "DAZN"]
+  }
+]`;
+    }
+
+    function toggleOttImportPanel() { appState.ottImportOpen = !appState.ottImportOpen; renderActiveView(); }
+    function toggleOttPromptFallback() { appState.ottPromptFallbackOpen = !appState.ottPromptFallbackOpen; renderActiveView(); }
+
+    function loadSampleOttJson() {
+      const ta = document.getElementById('ott-json-textarea');
+      if (!ta) return;
+      ta.value = JSON.stringify([
+        {
+          date: getMadridDateLabel(),
+          title: 'Actualización regulatoria en España sobre medidas judiciales de bloqueo de red en eventos deportivos',
+          service: 'Operadoras ISP España · Derechos deportivos en directo',
+          impact: 'Impacta en la protección de ingresos de plataformas deportivas y en el debate técnico sobre bloqueos de rangos compartidos.',
+          source: 'OONI / Prensa Tech ES',
+          url: 'https://explorer.ooni.org/',
+          platforms: ['DAZN', 'Netflix']
+        }
+      ], null, 2);
+    }
+
+    function importOttJsonFromArea(replaceAll = false) {
+      const ta = document.getElementById('ott-json-textarea');
+      if (!ta || !ta.value.trim()) { showToast('Pega un array JSON válido antes de importar.', 'amber'); return; }
+      const parsed = parseRobustJSON(ta.value);
+      const arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.items) ? parsed.items : null);
+      if (!arr || arr.length === 0) { showToast('Formato JSON no reconocido. Debe ser un array [ { "date", "title", "service", "impact", "source" } ].', 'rose'); return; }
+
+      const normalized = arr
+        .filter((x) => x && (x.title || x.titular))
+        .map((x, i) => ({
+          id: `ott-imp-${Date.now()}-${i}`,
+          date: String(x.date || x.fecha || getMadridDateLabel()),
+          title: String(x.title || x.titular),
+          service: String(x.service || x.caso || x.servicio || 'Mercado OTT / Propiedad Intelectual'),
+          impact: String(x.impact || x.impacto || 'Impacto reportado en el sector audiovisual.'),
+          source: String(x.source || x.fuente || 'Importación JSON'),
+          url: typeof x.url === 'string' && x.url.startsWith('http') ? x.url : '',
+          platforms: Array.isArray(x.platforms) && x.platforms.length > 0 ? x.platforms.map(String) : ['Netflix', 'Prime Video', 'Disney+'],
+          isNew: true
+        }));
+
+      if (normalized.length === 0) { showToast('El JSON no contenía entradas con titular válido.', 'amber'); return; }
+      if (replaceAll) appState.ottNews = normalized;
+      else {
+        appState.ottNews.forEach((n) => { n.isNew = false; });
+        appState.ottNews = [...normalized, ...appState.ottNews];
+      }
+      persistOttNews();
+      appState.ottImportOpen = false;
+      renderNavTabs();
+      renderActiveView();
+      showToast(`Importadas ${normalized.length} noticias en Actualidad OTT & IP.`, 'emerald');
+    }
+
+    function copyDailyOttPrompt() {
+      const promptText = getDailyOttPromptText();
+      const tmp = document.createElement('textarea');
+      tmp.value = promptText;
+      tmp.style.position = 'fixed';
+      tmp.style.opacity = '0';
+      document.body.appendChild(tmp);
+      tmp.focus();
+      tmp.select();
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
+      document.body.removeChild(tmp);
+
+      if (copied) {
+        showToast('Prompt Diario con contexto editorial copiado al portapapeles.', 'emerald');
+      } else {
+        appState.ottPromptFallbackOpen = true;
+        renderActiveView();
+        showToast('El visor restringió el portapapeles: se abrió el cuadro de respaldo manual.', 'amber');
+      }
+    }
+
+    async function fetchOttRssFeed(silent = false) {
+      if (appState.ottRssLoading) return 0;
+      appState.ottRssLoading = true;
+      if (!silent) renderActiveView();
+      try {
+        const res = await fetchWithTimeout(INDUSTRY_RSS_PROXY, {}, 6500);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const feedItems = data && Array.isArray(data.items) ? data.items : [];
+        if (feedItems.length === 0) throw new Error('Feed vacío');
+
+        const existing = new Set(appState.ottNews.map((n) => n.title.toLowerCase().trim()));
+        const added = [];
+        feedItems.slice(0, 5).forEach((entry, idx) => {
+          const title = String(entry.title || '').trim();
+          if (!title || existing.has(title.toLowerCase())) return;
+          existing.add(title.toLowerCase());
+          const rawDesc = String(entry.description || '').replace(/<[^>]+>/g, '').trim();
+          added.push({
+            id: `ott-rss-${Date.now()}-${idx}`,
+            date: entry.pubDate ? String(entry.pubDate).slice(0, 10) : getMadridDateLabel(),
+            title,
+            service: 'Actualidad OTT / Propiedad Intelectual',
+            impact: rawDesc.length > 180 ? rawDesc.slice(0, 177) + '...' : (rawDesc || 'Cobertura reciente del sector streaming y derechos de autor.'),
+            source: 'TorrentFreak RSS',
+            url: entry.link || 'https://torrentfreak.com/',
+            platforms: ['Netflix', 'Prime Video', 'Disney+', 'Max'],
+            isNew: true
+          });
+        });
+
+        if (added.length > 0) {
+          appState.ottNews.forEach((n) => { n.isNew = false; });
+          appState.ottNews = [...added, ...appState.ottNews];
+          persistOttNews();
+        }
+        if (!silent) {
+          showToast(added.length > 0 ? `RSS actualizado: +${added.length} titulares añadidos.` : 'RSS consultado; no había titulares nuevos.', added.length > 0 ? 'emerald' : 'sky');
+        }
+        return added.length;
+      } catch (err) {
+        if (!silent) showToast('El entorno restringe peticiones RSS externas. Usa "Copiar Prompt Diario" + "Importar JSON".', 'amber');
+        return 0;
+      } finally {
+        appState.ottRssLoading = false;
+        if (!silent) { renderNavTabs(); renderActiveView(); }
+      }
+    }
+
+    function resetOttNews() {
+      appState.ottNews = JSON.parse(JSON.stringify(DEFAULT_OTT_NEWS));
+      persistOttNews();
+      renderNavTabs();
+      renderActiveView();
+      showToast('Noticias del Módulo 5 restauradas.', 'sky');
+    }
+
+    function setSvodFilter(kind, value) {
+      if (kind === 'phase') appState.svodPhaseFilter = value;
+      else if (kind === 'platform') appState.svodPlatformFilter = value;
+      else if (kind === 'search') appState.svodSearchQuery = value;
+      renderActiveView();
+    }
+
+    function cycleSvodThreatPhase(id) {
+      const order = ['En auge', 'Consolidado', 'Bajo escrutinio legal'];
+      const target = appState.svodThreats.find((x) => x.id === id);
+      if (!target) return;
+      target.phase = order[(order.indexOf(target.phase) + 1) % order.length];
+      persistSvodThreats();
+      renderActiveView();
+      showToast(`${target.name}: fase cambiada a "${target.phase}".`, 'sky');
+    }
+
+    function removeSvodThreat(id) {
+      appState.svodThreats = appState.svodThreats.filter((x) => x.id !== id);
+      persistSvodThreats();
+      renderActiveView();
+      showToast('Registro eliminado del panel.', 'amber');
+    }
+
+    function resetSvodThreats() {
+      appState.svodThreats = JSON.parse(JSON.stringify(DEFAULT_SVOD_THREATS));
+      persistSvodThreats();
+      renderActiveView();
+      showToast('Factores de riesgo SVOD restaurados.', 'emerald');
+    }
+
+    function openSvodThreatModal() { document.getElementById('svod-threat-modal')?.classList.add('open'); }
+    function closeSvodThreatModal() { document.getElementById('svod-threat-modal')?.classList.remove('open'); }
+
+    function saveNewSvodThreat() {
+      const name = (document.getElementById('st-name')?.value || '').trim();
+      const whyRisk = (document.getElementById('st-why')?.value || '').trim();
+      if (!name || !whyRisk) { showToast('Indica el nombre del factor y el impacto reportado.', 'amber'); return; }
+      const affected = Array.from(document.querySelectorAll('#st-platforms input:checked')).map((el) => el.value);
+      appState.svodThreats.unshift({
+        id: `svod-user-${Date.now()}`,
+        name,
+        type: (document.getElementById('st-type')?.value || '').trim() || 'Tendencia OTT',
+        phase: document.getElementById('st-phase')?.value || 'En auge',
+        risk: document.getElementById('st-risk')?.value || 'Alto',
+        affected: affected.length > 0 ? affected : ['Netflix', 'Prime Video', 'Disney+'],
+        whyRisk,
+        statusNote: (document.getElementById('st-status')?.value || '').trim() || 'En seguimiento informativo.',
+        source: (document.getElementById('st-source')?.value || '').trim() || 'Registro manual',
+        isNew: true
+      });
+      persistSvodThreats();
+      ['st-name', 'st-type', 'st-source', 'st-why', 'st-status'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; });
+      closeSvodThreatModal();
+      renderActiveView();
+      showToast(`"${name}" añadido al seguimiento SVOD.`, 'emerald');
+    }
+
+    function renderOttIpView() {
+      const activeProfile = EDITORIAL_PROFILES[appState.editorialProfile] || EDITORIAL_PROFILES.periodistico;
+      const phases = ['Todas', 'En auge', 'Consolidado', 'Bajo escrutinio legal'];
+      const q = (appState.svodSearchQuery || '').trim().toLowerCase();
+      const filteredThreats = appState.svodThreats.filter((v) => {
+        const okPhase = appState.svodPhaseFilter === 'Todas' || v.phase === appState.svodPhaseFilter;
+        const okPlat = appState.svodPlatformFilter === 'Todas' || (v.affected || []).includes(appState.svodPlatformFilter);
+        const okQuery = !q || v.name.toLowerCase().includes(q) || v.type.toLowerCase().includes(q) || v.whyRisk.toLowerCase().includes(q);
+        return okPhase && okPlat && okQuery;
+      });
+      const risingCount = appState.svodThreats.filter((v) => v.phase === 'En auge').length;
+      const legalCount = appState.svodThreats.filter((v) => v.phase === 'Bajo escrutinio legal').length;
+
+      return `
+        <div class="flex flex-col gap-3">
+          <!-- CABECERA MÓDULO 5 + MARCO DE CONTEXTO EDITORIAL TRANSPARENTE -->
+          <section class="bento-card">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="max-w-2xl">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="badge b-indigo">Módulo 5 · Panel Periodístico y Regulatorio</span>
+                  <span class="badge b-emerald">Contexto Editorial Activo: ${esc(activeProfile.label)}</span>
+                </div>
+                <h2 class="font-display font-extrabold t-hero c-main">Actualidad OTT y Propiedad Intelectual</h2>
+                <p class="t-body c-sub mt-1">
+                  Seguimiento periodístico, financiero y regulatorio sobre plataformas de streaming (Netflix, Prime Video, Disney+, Max y DAZN) basado en prensa especializada, informes EUIPO/MUSO, comunicados ACE y mediciones OONI en España.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="fetchOttRssFeed(false)" class="btn-primary-live" ${appState.ottRssLoading ? 'disabled' : ''}>${appState.ottRssLoading ? 'Consultando RSS...' : '↻ Actualizar RSS'}</button>
+                <button type="button" onclick="toggleOttImportPanel()" class="btn-pill c-emerald">${appState.ottImportOpen ? 'Ocultar JSON' : '⬇ Importar JSON'}</button>
+                <button type="button" onclick="copyDailyOttPrompt()" class="btn-pill c-indigo">📋 Copiar Prompt Diario</button>
+                <button type="button" onclick="toggleOttPromptFallback()" class="btn-pill">Ver Prompt</button>
+              </div>
+            </div>
+
+            <!-- Selector de Contexto Editorial Explícito -->
+            <div class="surface-subtle p-2.5 mt-3" style="border-left: 3px solid var(--accent-sky);">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <div>
+                  <span class="font-display font-bold t-meta c-main">Marco de Contexto Editorial (incluido automáticamente en tus Prompts)</span>
+                  <span class="t-badge c-muted block">Aclara el propósito estrictamente informativo y de análisis de mercado al reutilizar los prompts en otras conversaciones.</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${Object.values(EDITORIAL_PROFILES).map((p) => `
+                    <button type="button" onclick="setEditorialProfile('${p.id}')" class="btn-pill ${appState.editorialProfile === p.id ? 'c-sky' : ''}" style="${appState.editorialProfile === p.id ? 'border-color: var(--accent-sky);' : ''}">${esc(p.label)}</button>
+                  `).join('')}
+                </div>
+              </div>
+              <p class="t-badge c-sub leading-relaxed">${esc(activeProfile.preamble)}</p>
+            </div>
+
+            ${appState.ottPromptFallbackOpen ? `
+              <div class="surface-subtle p-3 mt-3">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="font-display font-bold t-meta c-indigo">Prompt Diario OTT &amp; Propiedad Intelectual (copia manual)</span>
+                  <button type="button" onclick="toggleOttPromptFallback()" class="btn-pill" style="padding:0.15rem 0.5rem;">Cerrar ✕</button>
+                </div>
+                <textarea readonly rows="9" class="nexo-input font-mono" style="font-size:0.72rem;" onclick="this.select()">${esc(getDailyOttPromptText())}</textarea>
+              </div>
+            ` : ''}
+
+            ${appState.ottImportOpen ? `
+              <div class="surface-subtle p-3 mt-3" style="border-left: 3px solid var(--accent-emerald);">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <div><div class="font-display font-bold t-meta c-main">Importar Array JSON Externo</div><div class="t-badge c-muted">Pega el array JSON devuelto por tu consulta periodística (date, title, service, impact, source, url, platforms).</div></div>
+                  <button type="button" onclick="loadSampleOttJson()" class="btn-pill c-sky">Cargar ejemplo</button>
+                </div>
+                <textarea id="ott-json-textarea" rows="6" placeholder='[{"date":"1 dic 2026","title":"...","service":"...","impact":"...","source":"EUIPO","platforms":["Netflix"]}]' class="nexo-input font-mono" style="font-size:0.73rem;"></textarea>
+                <div class="flex flex-wrap items-center justify-end gap-2 mt-2">
+                  <button type="button" onclick="importOttJsonFromArea(false)" class="btn-primary-live">Añadir a las tarjetas</button>
+                  <button type="button" onclick="importOttJsonFromArea(true)" class="btn-pill c-amber">Reemplazar todas</button>
+                </div>
+              </div>
+            ` : ''}
+          </section>
+
+          <!-- TARJETAS DE NOTICIAS OTT & IP -->
+          <section class="flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2"><h3 class="font-display font-extrabold t-section c-main">Titulares y Resoluciones Recientes</h3><span class="badge b-neutral tabular-nums">${appState.ottNews.length} noticias</span></div>
+              <button type="button" onclick="resetOttNews()" class="btn-pill" style="padding:0.2rem 0.55rem;">Restaurar base</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${appState.ottNews.map((n) => `
+                <article class="bento-card interactive flex flex-col justify-between gap-2">
+                  <div>
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+                      <div class="flex flex-wrap items-center gap-1.5">${n.isNew ? `<span class="badge b-nuevo">NUEVO</span>` : ''}<span class="badge b-sky">${esc(n.source)}</span></div>
+                      <span class="t-badge c-muted tabular-nums">${esc(n.date)}</span>
+                    </div>
+                    <h4 class="font-display font-bold t-card-title c-main mb-1.5">${esc(n.title)}</h4>
+                    <div class="surface-subtle p-2 mb-2"><div class="t-badge c-muted uppercase tracking-wider font-bold">Caso / Servicio citado</div><div class="t-meta font-semibold c-indigo mt-0.5">${esc(n.service)}</div></div>
+                    <p class="t-body c-sub"><strong class="c-main">Impacto en el sector:</strong> ${esc(n.impact)}</p>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-2" style="border-top: 1px solid var(--border-hairline);">
+                    <div class="flex flex-wrap items-center gap-1">${(n.platforms || []).map((pl) => `<span class="badge b-violet">${esc(pl)}</span>`).join('')}</div>
+                    ${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer" class="btn-pill c-sky" style="padding:0.18rem 0.55rem;">Fuente ↗</a>` : ''}
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- SEGUIMIENTO DE FACTORES DE RIESGO SVOD -->
+          <section class="bento-card">
+            <div class="flex flex-wrap items-start justify-between gap-2.5 mb-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1"><h3 class="font-display font-extrabold t-section c-main">Panel de Factores de Riesgo sobre Ingresos SVOD</h3><span class="badge b-amber">${risingCount} en auge</span><span class="badge b-rose">${legalCount} bajo escrutinio legal</span></div>
+                <p class="t-meta c-muted">Registro descriptivo personal para monitorizar tendencias, software open-source y dinámicas citadas en prensa que afectan la retención de plataformas OTT.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="openSvodThreatModal()" class="btn-primary-live">+ Añadir factor</button>
+                <button type="button" onclick="resetSvodThreats()" class="btn-pill">Restaurar</button>
+              </div>
+            </div>
+
+            <div class="surface-subtle p-2.5 mb-3 flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="t-badge c-muted font-semibold mr-1">Fase:</span>
+                  ${phases.map((ph) => `<button type="button" onclick="setSvodFilter('phase','${esc(ph)}')" class="btn-pill ${appState.svodPhaseFilter === ph ? 'c-indigo' : ''}" style="${appState.svodPhaseFilter === ph ? 'border-color: var(--accent-indigo);' : ''}">${esc(ph)}</button>`).join('')}
+                </div>
+                <input type="text" value="${esc(appState.svodSearchQuery)}" oninput="setSvodFilter('search', this.value)" placeholder="Filtrar registro..." class="nexo-input" style="max-width: 220px;" />
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 pt-2" style="border-top: 1px solid var(--border-hairline);">
+                <span class="t-badge c-muted font-semibold mr-1">Plataforma afectada:</span>
+                ${['Todas', ...SVOD_PLATFORMS].map((pl) => `<button type="button" onclick="setSvodFilter('platform','${esc(pl)}')" class="btn-pill ${appState.svodPlatformFilter === pl ? 'c-emerald' : ''}" style="${appState.svodPlatformFilter === pl ? 'border-color: var(--accent-emerald);' : ''}">${esc(pl)}</button>`).join('')}
+              </div>
+            </div>
+
+            ${filteredThreats.length === 0 ? `<div class="surface-subtle p-4 text-center t-meta c-muted">No hay registros que coincidan con el filtro actual.</div>` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                ${filteredThreats.map((v) => {
+                  const phaseBadge = v.phase === 'En auge' ? 'b-amber' : v.phase === 'Bajo escrutinio legal' ? 'b-rose' : 'b-sky';
+                  const riskBadge = v.risk === 'Crítico' ? 'b-rose' : v.risk === 'Alto' ? 'b-amber' : 'b-neutral';
+                  const borderCol = v.phase === 'En auge' ? 'var(--accent-amber)' : v.phase === 'Bajo escrutinio legal' ? 'var(--accent-rose)' : 'var(--accent-sky)';
+                  return `
+                    <article class="surface-subtle p-3 flex flex-col justify-between gap-2" style="border-left: 3px solid ${borderCol};">
+                      <div>
+                        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+                          <div class="flex flex-wrap items-center gap-1.5">${v.isNew ? `<span class="badge b-nuevo">NUEVO</span>` : ''}<span class="badge ${phaseBadge}">${esc(v.phase)}</span><span class="badge ${riskBadge}">Impacto ${esc(v.risk)}</span></div>
+                          <span class="t-badge c-muted">${esc(v.source)}</span>
+                        </div>
+                        <h4 class="font-display font-extrabold t-card-title c-main">${esc(v.name)}</h4>
+                        <div class="t-badge c-indigo font-semibold mb-1.5">${esc(v.type)}</div>
+                        <p class="t-meta c-sub mb-1.5"><strong class="c-main">Impacto en ingresos:</strong> ${esc(v.whyRisk)}</p>
+                        <p class="t-badge c-muted leading-relaxed"><strong class="c-sub">Estado regulatorio:</strong> ${esc(v.statusNote)}</p>
+                      </div>
+                      <div class="flex flex-wrap items-center justify-between gap-2 pt-2" style="border-top: 1px solid var(--border-hairline);">
+                        <div class="flex flex-wrap items-center gap-1">${(v.affected || []).map((pl) => `<span class="badge b-violet">${esc(pl)}</span>`).join('')}</div>
+                        <div class="flex items-center gap-1.5">
+                          <button type="button" onclick="cycleSvodThreatPhase('${esc(v.id)}')" class="btn-pill" style="padding:0.18rem 0.5rem;">Rotar fase ↻</button>
+                          <button type="button" onclick="removeSvodThreat('${esc(v.id)}')" class="btn-pill c-rose" style="padding:0.18rem 0.45rem;">✕</button>
+                        </div>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       14. DRAWER EPISTÉMICO Y MODALES
+       ========================================================================= */
+    function openDrawer(itemId) {
+      const item = appState.items.find((i) => i.id === itemId);
+      if (!item) return;
+      const body = document.getElementById('drawer-body');
+      const v = item.verdict || {}, vTone = v.tone || 'indigo';
+      body.innerHTML = `
+        <div class="flex flex-wrap items-center gap-1.5">${item.isNew ? `<span class="badge b-nuevo">NUEVO</span>` : ''}<span class="badge ${item.scope === 'ES_UE' ? 'b-indigo' : 'b-neutral'}">${item.scope === 'ES_UE' ? '[ES/UE]' : '[GLOBAL]'}</span>${renderEpistemicBadge(item)}<span class="badge b-neutral">${esc(item.subcat)}</span></div>
+        <h3 class="font-display font-extrabold text-base c-main leading-snug">${esc(item.title)}</h3>
+        <section class="surface-subtle p-3"><div class="font-display font-bold t-badge uppercase tracking-wider c-emerald mb-1.5">1. Hecho Verificado</div><p class="t-body c-main">${esc(item.factDetail || item.factSummary)}</p>${item.originalQuote ? `<blockquote class="mt-2 pl-2.5 t-meta italic c-muted" style="border-left: 2px solid var(--accent-sky);">${esc(item.originalQuote)}</blockquote>` : ''}</section>
+        <section class="surface-subtle p-3"><div class="font-display font-bold t-badge uppercase tracking-wider c-sky mb-1.5">2. Base de Evidencia &amp; Trazabilidad</div><ul class="list-disc pl-4 flex flex-col gap-1 t-meta c-sub mb-2.5">${(item.evidenceMetrics || []).map((m) => `<li>${esc(m)}</li>`).join('')}</ul><div class="flex flex-wrap gap-1.5 mb-2.5">${(item.sources || []).map((s) => s.uri ? `<a href="${esc(s.uri)}" target="_blank" rel="noopener noreferrer" class="btn-pill c-sky" style="padding:0.2rem 0.55rem;">↗ ${esc(s.title)}</a>` : `<span class="badge b-neutral">${esc(s.title)}</span>`).join('')}</div><details class="rounded-lg p-2" style="background: var(--bg-surface); border: 1px dashed var(--border-strong);"><summary class="cursor-pointer font-display font-bold t-badge c-amber">Descartes por arbitraje lógico</summary><p class="t-meta c-sub mt-1.5">${esc(item.arbitrageDiscard || 'Sin versiones contradictorias materiales.')}</p></details></section>
+        <section class="verdict-box tone-${vTone} mt-0"><div class="font-display font-bold t-badge uppercase tracking-wider c-indigo mb-1.5">3. Veredicto / Estimación Fundamentada</div><div class="flex flex-wrap items-center justify-between gap-2 mb-1.5"><span class="badge b-${vTone}">${esc(v.stance || 'VIGILAR')}</span><span class="t-badge c-muted tabular-nums">Confianza: <strong class="c-main">${esc(v.confidence || 'MEDIO')} (${v.confidencePct || 75}%)</strong></span></div><p class="t-body c-sub">${esc(v.rationale || '')}</p><div class="mt-2 pt-2 t-meta c-muted" style="border-top: 1px dashed var(--border-hairline);"><strong class="c-amber">Invalidación:</strong> ${esc(v.invalidation || '')}</div></section>
+        <section class="surface-subtle p-3" style="border-left: 3px solid var(--accent-emerald);"><div class="font-display font-bold t-badge uppercase tracking-wider c-emerald mb-1">4. Implicación Accionable</div><p class="t-body c-main">${esc(item.implication || '')}</p></section>
+      `;
+      document.getElementById('drawer-backdrop')?.classList.add('open');
+      document.getElementById('epistemic-drawer')?.classList.add('open');
+    }
+
+    function closeDrawer() { document.getElementById('drawer-backdrop')?.classList.remove('open'); document.getElementById('epistemic-drawer')?.classList.remove('open'); }
+
+    function openPortfolioModal() {
+      const fxInput = document.getElementById('edit-fx-rate');
+      if (fxInput) fxInput.value = appState.fxRate;
+      const tbody = document.getElementById('portfolio-editor-rows');
+      if (tbody) {
+        tbody.innerHTML = appState.portfolio.map((h) => `<tr><td><div class="font-display font-bold c-main">${esc(h.ticker)}</div><div class="t-badge c-muted">${esc(h.name)}</div></td><td><span class="badge b-neutral">${esc(h.currency)}</span></td><td><input type="number" step="any" data-id="${esc(h.id)}" data-field="qty" value="${h.qty}" class="nexo-input" /></td><td><input type="number" step="any" data-id="${esc(h.id)}" data-field="entryPrice" value="${h.entryPrice !== null ? h.entryPrice : ''}" placeholder="Opcional" class="nexo-input" /></td><td><input type="number" step="any" data-id="${esc(h.id)}" data-field="currentPrice" value="${h.currentPrice}" class="nexo-input" /></td></tr>`).join('');
+      }
+      document.getElementById('portfolio-modal')?.classList.add('open');
+    }
+
+    function closePortfolioModal() { document.getElementById('portfolio-modal')?.classList.remove('open'); }
+
+    function savePortfolioFromModal() {
+      const fxVal = parseFloat(document.getElementById('edit-fx-rate')?.value);
+      if (!Number.isNaN(fxVal) && fxVal > 0.2 && fxVal < 5) appState.fxRate = fxVal;
+      document.querySelectorAll('#portfolio-editor-rows input').forEach((inp) => {
+        const holding = appState.portfolio.find((p) => p.id === inp.dataset.id);
+        if (!holding) return;
+        if (inp.dataset.field === 'entryPrice' && inp.value.trim() === '') { holding.entryPrice = null; return; }
+        const num = parseFloat(inp.value);
+        if (!Number.isNaN(num) && num >= 0) holding[inp.dataset.field] = num;
+      });
+      persistPortfolio();
+      closePortfolioModal();
+      renderAll();
+      showToast('Cartera guardada y recalculada.', 'emerald');
+    }
+
+    function resetPortfolioToDefaults() {
+      appState.fxRate = DEFAULT_FX_RATE;
+      appState.portfolio = JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO));
+      persistPortfolio();
+      openPortfolioModal();
+      renderAll();
+      showToast('Cartera restaurada.', 'sky');
+    }
+
+    function buildMasterPrompt() {
+      const m = computePortfolioMetrics();
+      const profile = EDITORIAL_PROFILES[appState.editorialProfile] || EDITORIAL_PROFILES.periodistico;
+      const portfolioConfig = JSON.stringify({
+        calibration_date: getMadridDateLabel(),
+        fx_eur_usd: Number(m.fx.toFixed(4)),
+        total_eur: Number(m.totalEur.toFixed(2)),
+        holdings: appState.portfolio.map((p) => ({
+          ticker: p.ticker, currency: p.currency, qty: p.qty, entry_price: p.entryPrice, current_price: p.currentPrice
+        }))
+      }, null, 2);
+
+      return `PROMPT MAESTRO — NEXO // INTELIGENCIA DIARIA 2026
+
+0. MARCO EDITORIAL Y PROPÓSITO DE LA CONSULTA
+${profile.preamble}
+
+1. ACTUALIDAD MUNDIAL DINÁMICA (SIN TEMAS CONGELADOS)
+- Evalúa de forma abierta en cada actualización qué hechos económicos, geopolíticos, acuerdos comerciales o decisiones de bancos centrales tienen impacto real hoy.
+- Prioridad 1 (España): Elecciones generales en España, formación de gobierno, presupuestos, fiscalidad IRPF/AEAT, MiCA/DAC8 y regulación de telecomunicaciones.
+- Regla Electoral Internacional (3 hitos + caducidad): Para comicios relevantes de otros países (ej. EE. UU.), informar únicamente en (1) convocatoria, (2) sondeos claros y (3) resultado final. Después, archivar el tema salvo recuentos disputados o incidencias verificadas.
+
+2. MÓDULO 5: ACTUALIDAD OTT Y PROPIEDAD INTELECTUAL
+- Cobertura periodística, financiera y regulatoria sobre plataformas SVOD (Netflix, Prime Video, Disney+, Max, DAZN).
+- Fuentes de referencia: prensa tecnológica especializada (TorrentFreak), comunicados oficiales de ACE, informes de mercado (EUIPO, MUSO) y resoluciones judiciales o mediciones técnicas de red en España (OONI).
+
+3. MÓDULOS 1 A 4 Y RIGOR EPISTÉMICO
+- 1. Economía & Cartera · 2. Tecnología (hardware UE, Big Tech, dispositivos) · 3. Diseño (Adobe/Affinity con Regla de Silencio) · 4. Videojuegos (actualidad nueva + Hype vs. Evidencia).
+- Separar siempre: (1) Hecho Verificado, (2) Base de Evidencia, (3) Veredicto + Confianza + Invalidación, (4) Implicación Accionable.
+
+4. PORTFOLIO_CONFIG SINCRONIZADO:
+${portfolioConfig}`;
+    }
+
+    function openPromptModal() {
+      const ta = document.getElementById('master-prompt-textarea');
+      if (ta) ta.value = buildMasterPrompt();
+      document.getElementById('prompt-modal')?.classList.add('open');
+    }
+    function closePromptModal() { document.getElementById('prompt-modal')?.classList.remove('open'); }
+
+    function copyMasterPrompt() {
+      const ta = document.getElementById('master-prompt-textarea');
+      if (!ta) return;
+      ta.focus();
+      ta.select();
+      try {
+        const ok = document.execCommand('copy');
+        showToast(ok ? 'Prompt Maestro copiado al portapapeles.' : 'Selecciona el texto y pulsa Ctrl+C.', ok ? 'emerald' : 'amber');
+      } catch (e) {
+        showToast('Selecciona el cuadro y pulsa Ctrl+C para copiar.', 'amber');
+      }
+    }
+
+    /* =========================================================================
+       15. RENDERIZADOR MAESTRO Y ARRANQUE SEGURO
+       ========================================================================= */
+    function renderActiveView() {
+      const main = document.getElementById('app-main');
+      if (!main) return;
+      switch (appState.activeTab) {
+        case 'economia': main.innerHTML = renderEconomiaView(); renderSimulatorDOM(); break;
+        case 'tecnologia': main.innerHTML = renderTecnologiaView(); break;
+        case 'diseno': main.innerHTML = renderDisenoView(); break;
+        case 'videojuegos': main.innerHTML = renderVideojuegosView(); break;
+        case 'ott_ip': main.innerHTML = renderOttIpView(); break;
+        default: main.innerHTML = renderPulsoView(); renderDominoSection(); break;
+      }
+    }
+
+    function renderAll() {
+      renderTelemetry();
+      renderNavTabs();
+      updateLastRefreshDOM();
+      renderActiveView();
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('weather-wrap');
+      if (wrap && !wrap.contains(e.target)) closeWeatherPopover();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDrawer();
+        closeWeatherPopover();
+        closePortfolioModal();
+        closePromptModal();
+        closeSvodThreatModal();
+      }
+    });
+
+    function bootNexoApp() {
+      if (window.__nexoBooted) return;
+      window.__nexoBooted = true;
+      try {
+        loadPersistedData();
+        applyTheme();
+        renderLocalWeather();
+        renderAll();
+        updateRealTimeClock();
+        setInterval(updateRealTimeClock, 1000);
+        fetchLocalWeather(false);
+      } catch (err) {
+        const main = document.getElementById('app-main');
+        if (main) main.innerHTML = `<div class="bento-card"><h3 class="font-display font-bold c-rose">Error de inicialización</h3><p class="t-meta c-sub mt-1">${esc(err.message)}</p></div>`;
+      }
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootNexoApp);
+    else bootNexoApp();
+  </script>
+</body>
+</html>

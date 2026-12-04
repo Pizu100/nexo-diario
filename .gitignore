@@ -1,0 +1,5 @@
+node_modules/
+config.json
+dist/
+data/last_good.json
+.env
