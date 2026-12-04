@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as A from '../src/analysis.mjs';
-import { parseFeed, decodeBody, downsample } from '../src/fetchers.mjs';
+import { parseFeed, parseRss2Json, cleanFeedDesc, decodeBody, downsample } from '../src/fetchers.mjs';
 import { findConst, evalConst, replaceConst, patch } from '../src/inject.mjs';
 
 const rules = { maxSingleAssetWeightPct: 30, maxCryptoClassWeightPct: 50, minorPositionWeightPct: 2, targetTolerancePct: 3, deepLossPct: -15, bigMove24hPct: 4, bigMove7dPct: 10, fxWarnEurUsd: 1.14, rotationSimulationPct: 20 };
@@ -110,4 +110,20 @@ test('matchAssets respeta límites de palabra y evita falsos positivos', () => {
   assert.deepEqual(A.matchAssets('Whether they stick together beneath their teeth or get briefed', kw), []);
   assert.deepEqual(A.matchAssets('Ethereum y ETH suben tras la reunión de la Fed', kw), ['ETH', 'BONDS']);
   assert.deepEqual(A.matchAssets('Semiconductors demand surges for AI chip makers', kw), ['SMH']);
+});
+
+test('ottItems deduplica cross-posts entre TorrentFreak y comunidades, limpiando descripciones', () => {
+  const cleaned = cleanFeedDesc('Texto útil submitted by /u/alguien [link] [comments]');
+  assert.equal(cleaned, 'Texto útil');
+  const parsed = parseRss2Json({ status: 'ok', items: [{ title: 'Proyecto X recibe DMCA y cierra en GitHub', link: 'https://reddit.com/r/x/1', pubDate: '2026-12-03 18:40:36', description: 'submitted by /u/demo [link] [comments]' }] }, 'Reddit');
+  assert.equal(parsed.length, 1);
+  assert.equal(parsed[0].desc, '');
+  const list = A.ottItems([
+    { feed: 'Reddit · r/Piracy (News)', title: 'Operation 404 Blocks 2,715 Pirate Sites * TorrentFreak', link: 'https://reddit.com/1', pub: new Date('2026-12-04T10:40:00Z'), desc: '', service: 'Comunidad' },
+    { feed: 'TorrentFreak', title: 'Operation 404 Blocks 2,715 Pirate Sites', link: 'https://torrentfreak.com/op404/', pub: new Date('2026-12-04T10:18:00Z'), desc: 'Resumen oficial', service: 'Actualidad OTT' },
+    { feed: 'Reddit · r/Piracy (News)', title: 'Proyecto X recibe DMCA y deja GitHub', link: 'https://reddit.com/2', pub: new Date('2026-12-03T18:40:00Z'), desc: '', service: 'Comunidad' },
+  ], { max: 10, now, maxAgeDays: 14 });
+  assert.equal(list.length, 2);
+  assert.equal(list[0].source, 'TorrentFreak');
+  assert.equal(list[1].source, 'Reddit · r/Piracy (News)');
 });

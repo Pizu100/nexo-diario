@@ -890,6 +890,7 @@
     const NEXO_RULES = { maxSingleAssetWeightPct: 30, maxCryptoClassWeightPct: 50, minorPositionWeightPct: 2, targetTolerancePct: 3, deepLossPct: -15, bigMove24hPct: 4, bigMove7dPct: 10, fxWarnEurUsd: 1.14, rotationSimulationPct: 20 };
     const NEXO_HOLDING_TARGETS = {};
     const NEXO_LIVE_FEEDS = [];
+    const NEXO_OTT_FEEDS = [];
     const NEXO_ASSET_KEYWORDS = {};
     const SVOD_PLATFORMS = ['Netflix', 'Prime Video', 'Disney+', 'Max', 'DAZN'];
 
@@ -2054,7 +2055,23 @@
     function stripLiveHtml(s) {
       const tmp = document.createElement('div');
       tmp.innerHTML = String(s || '');
-      return (tmp.textContent || tmp.innerText || '').replace(/The post .* appeared first on .*$/i, '').replace(/\s+/g, ' ').trim();
+      const clean = (tmp.textContent || tmp.innerText || '')
+        .replace(/The post .* appeared first on .*$/i, '')
+        .replace(/submitted by\s+\/u\/\S+\s*(\[link\]\s*\[comments\])?/gi, '')
+        .replace(/\s*\[link\]\s*\[comments\]\s*/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return /^(comments?|links?|gallery with \d+ images?)$/i.test(clean) ? '' : clean;
+    }
+
+    function liveTitleTokens(s) {
+      return new Set(normNewsKey(s).split(' ').filter((t) => t.length > 3));
+    }
+    function liveJaccard(a, b) {
+      if (!a.size || !b.size) return 0;
+      let inter = 0;
+      a.forEach((x) => { if (b.has(x)) inter++; });
+      return inter / (a.size + b.size - inter);
     }
 
     function parseRss2JsonDate(raw) {
@@ -2725,42 +2742,71 @@ Devuelve un array JSON válido compatible con el panel informativo NEXO con esta
       if (!silent) renderActiveView();
       try {
         if (!alreadyCleared) appState.ottNews.forEach((n) => { n.isNew = false; });
-        const res = await fetchWithTimeout(INDUSTRY_RSS_PROXY, {}, 6500);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        const feedItems = data && Array.isArray(data.items) ? data.items : [];
-        if (feedItems.length === 0) throw new Error('Feed vacío');
+        const feeds = (Array.isArray(NEXO_OTT_FEEDS) && NEXO_OTT_FEEDS.length > 0)
+          ? NEXO_OTT_FEEDS
+          : [{ name: 'TorrentFreak', url: 'https://torrentfreak.com/feed/' }];
 
-        const existing = new Set(appState.ottNews.map((n) => normNewsKey(n.title)));
+        const settled = await Promise.allSettled(feeds.map((f) => {
+          const proxyUrl = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(f.url);
+          return fetchWithTimeout(proxyUrl, {}, 6500)
+            .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+            .then((data) => ({ feed: f, items: (data && Array.isArray(data.items)) ? data.items : [] }));
+        }));
+        const okCount = settled.filter((r) => r.status === 'fulfilled').length;
+        if (okCount === 0) throw new Error('Sin conexión a feeds');
+
+        const existingKeys = new Set(appState.ottNews.map((n) => normNewsKey(n.title)));
+        const existingTokens = appState.ottNews.map((n) => liveTitleTokens(n.title));
         const existingUrls = new Set(appState.ottNews.map((n) => String(n.url || '').trim()).filter(Boolean));
         const added = [];
-        feedItems.slice(0, 8).forEach((entry, idx) => {
-          const title = stripLiveHtml(entry.title || '');
-          const link = String(entry.link || '').trim();
-          const key = normNewsKey(title);
-          if (!title || !key || existing.has(key) || (link && existingUrls.has(link))) return;
-          existing.add(key);
-          if (link) existingUrls.add(link);
-          const rawDesc = stripLiveHtml(entry.description || '');
-          const hay = `${title} ${rawDesc}`.toLowerCase();
-          const platforms = [];
-          if (/netflix/.test(hay)) platforms.push('Netflix');
-          if (/prime video|amazon/.test(hay)) platforms.push('Prime Video');
-          if (/disney/.test(hay)) platforms.push('Disney+');
-          if (/\bhbo\b|\bwarner\b|\bmax\b/.test(hay)) platforms.push('Max');
-          if (/dazn|laliga|la liga|premier league|football|soccer|sport/.test(hay)) platforms.push('DAZN');
-          added.push({
-            id: `ott-rss-${Date.now()}-${idx}`,
-            date: entry.pubDate ? String(entry.pubDate).slice(0, 10) : getMadridDateLabel(),
-            title,
-            service: 'Actualidad OTT / Propiedad Intelectual',
-            impact: rawDesc.length > 200 ? rawDesc.slice(0, 197) + '…' : (rawDesc || 'Cobertura reciente del sector streaming y derechos de autor.'),
-            source: 'TorrentFreak RSS',
-            url: link || 'https://torrentfreak.com/',
-            platforms: platforms.length ? platforms : ['Netflix', 'Prime Video', 'Disney+'],
-            isNew: true
+        const nowMs = Date.now(), maxAgeMs = 14 * 864e5;
+
+        settled.forEach((res) => {
+          if (res.status !== 'fulfilled') return;
+          const { feed, items } = res.value;
+          const inc = feed.include ? new RegExp(feed.include, 'i') : null;
+          const exc = feed.exclude ? new RegExp(feed.exclude, 'i') : null;
+          items.slice(0, 8).forEach((entry, idx) => {
+            const title = stripLiveHtml(entry.title || '').replace(/\s*\*\s*TorrentFreak\s*$/i, '').trim();
+            const link = String(entry.link || '').trim();
+            const key = normNewsKey(title);
+            if (!title || !key) return;
+            if (inc && !inc.test(title)) return;
+            if (exc && exc.test(title)) return;
+            if (existingKeys.has(key) || (link && existingUrls.has(link))) return;
+            const tk = liveTitleTokens(title);
+            if (existingTokens.some((et) => liveJaccard(et, tk) >= 0.55)) return;
+            const pub = parseRss2JsonDate(entry.pubDate);
+            if (nowMs - pub.getTime() > maxAgeMs) return;
+
+            existingKeys.add(key);
+            existingTokens.push(tk);
+            if (link) existingUrls.add(link);
+            const rawDesc = stripLiveHtml(entry.description || '');
+            const hay = `${title} ${rawDesc}`.toLowerCase();
+            const platforms = [];
+            if (/netflix/.test(hay)) platforms.push('Netflix');
+            if (/prime video|amazon/.test(hay)) platforms.push('Prime Video');
+            if (/disney/.test(hay)) platforms.push('Disney+');
+            if (/\bhbo\b|\bwarner\b|\bmax\b/.test(hay)) platforms.push('Max');
+            if (/dazn|laliga|la liga|premier league|football|soccer|sport/.test(hay)) platforms.push('DAZN');
+            added.push({
+              id: `ott-rss-${nowMs}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+              date: entry.pubDate ? String(entry.pubDate).slice(0, 10) : getMadridDateLabel(),
+              title,
+              service: feed.service || 'Actualidad OTT / Propiedad Intelectual',
+              impact: rawDesc.length > 200 ? rawDesc.slice(0, 197) + '…' : (rawDesc || `Debate reciente en ${feed.name}. Abre el enlace para ver el hilo completo.`),
+              source: feed.name || 'RSS',
+              url: link || '',
+              platforms: platforms.length ? platforms : ['Netflix', 'Prime Video', 'Disney+'],
+              isNew: true,
+              _pubMs: pub.getTime()
+            });
           });
         });
+
+        added.sort((a, b) => b._pubMs - a._pubMs);
+        added.forEach((a) => { delete a._pubMs; });
 
         if (added.length > 0) {
           appState.ottNews = [...added, ...appState.ottNews];

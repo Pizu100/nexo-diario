@@ -129,10 +129,43 @@ export function parseFeed(xml, feedName) {
   }).filter((i) => i.title && i.link && !isNaN(i.pub));
 }
 
+export function cleanFeedDesc(desc) {
+  const s = String(desc || '')
+    .replace(/The post .* appeared first on .*$/i, '')
+    .replace(/submitted by\s+\/u\/\S+\s*(\[link\]\s*\[comments\])?/gi, '')
+    .replace(/\s*\[link\]\s*\[comments\]\s*/gi, '')
+    .replace(/\s*\[…\]\s*$/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return /^(comments?|links?|gallery with \d+ images?)$/i.test(s) ? '' : s;
+}
+
+export function parseRss2Json(json, feedName) {
+  if (!json || json.status !== 'ok' || !Array.isArray(json.items)) return [];
+  return json.items.map((it) => {
+    const title = stripHtml(it.title || '');
+    const link = String(it.link || '').trim();
+    const rawDate = String(it.pubDate || '').trim();
+    const pub = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(rawDate)
+      ? new Date(rawDate.replace(' ', 'T') + 'Z')
+      : new Date(rawDate);
+    const desc = cleanFeedDesc(stripHtml(it.description || it.content || ''));
+    return { feed: feedName, title, link, pub, desc };
+  }).filter((i) => i.title && i.link && !isNaN(i.pub));
+}
+
 export async function fetchFeed(feed) {
-  const xml = await fetchText(feed.url, { retries: 1 });
+  let items;
+  if (feed.via === 'rss2json') {
+    const proxy = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
+    items = parseRss2Json(await fetchJson(proxy, { retries: 1 }), feed.name);
+  } else {
+    const xml = await fetchText(feed.url, { retries: 1 });
+    items = parseFeed(xml, feed.name).map((i) => ({ ...i, desc: cleanFeedDesc(i.desc) }));
+  }
   const inc = feed.include ? new RegExp(feed.include, 'i') : null;
-  return parseFeed(xml, feed.name)
-    .filter((i) => !inc || inc.test(i.title))
-    .map((i) => ({ ...i, scope: feed.scope, subcat: feed.subcat }));
+  const exc = feed.exclude ? new RegExp(feed.exclude, 'i') : null;
+  return items
+    .filter((i) => (!inc || inc.test(i.title)) && (!exc || !exc.test(i.title)))
+    .map((i) => ({ ...i, scope: feed.scope, subcat: feed.subcat, service: feed.service }));
 }

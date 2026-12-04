@@ -295,12 +295,32 @@ export function newsToItem(n, moduleId, idx, now, prefix = moduleId) {
 const PLATFORM_KW = { 'Netflix': ['netflix'], 'Prime Video': ['prime video', 'amazon'], 'Disney+': ['disney'], 'Max': ['hbo', 'warner', 'max'], 'DAZN': ['dazn', 'laliga', 'la liga', 'premier league', 'football', 'soccer', 'sport*'] };
 export function ottItems(raw, { max, now, maxAgeDays }) {
   const limit = now.getTime() - maxAgeDays * 864e5;
-  return raw.filter((i) => i.pub.getTime() >= limit).sort((a, b) => b.pub - a.pub).slice(0, max).map((i, idx) => {
+  const fresh = raw
+    .filter((i) => i.pub.getTime() >= limit)
+    .sort((a, b) => {
+      const aTf = a.feed === 'TorrentFreak' ? 1 : 0;
+      const bTf = b.feed === 'TorrentFreak' ? 1 : 0;
+      return b.pub - a.pub || bTf - aTf;
+    });
+  const chosen = [];
+  for (const i of fresh) {
+    const cleanTitle = i.title.replace(/\s*\*\s*TorrentFreak\s*$/i, '').trim();
+    const tk = tokens(cleanTitle);
+    const dupIdx = chosen.findIndex((c) => jaccard(c._tk, tk) >= 0.55);
+    if (dupIdx !== -1) {
+      if (i.feed === 'TorrentFreak' && chosen[dupIdx].feed !== 'TorrentFreak') {
+        chosen[dupIdx] = { ...i, title: cleanTitle, _tk: tk };
+      }
+      continue;
+    }
+    chosen.push({ ...i, title: cleanTitle, _tk: tk });
+  }
+  return chosen.sort((a, b) => b.pub - a.pub).slice(0, max).map((i, idx) => {
     const hay = `${i.title} ${i.desc}`;
     const platforms = Object.entries(PLATFORM_KW).filter(([, ks]) => ks.some((k) => hasKeyword(hay, k))).map(([p]) => p);
     return {
-      id: `ott-${idx}`, date: dateEs(i.pub), title: i.title, service: 'Actualidad OTT / Propiedad Intelectual',
-      impact: i.desc ? (i.desc.length > 200 ? i.desc.slice(0, 197) + '…' : i.desc) : 'Cobertura reciente del sector.',
+      id: `ott-${idx}`, date: dateEs(i.pub), title: i.title, service: i.service || 'Actualidad OTT / Propiedad Intelectual',
+      impact: i.desc ? (i.desc.length > 200 ? i.desc.slice(0, 197) + '…' : i.desc) : `Debate reciente en ${i.feed}. Abre el enlace para ver el hilo completo.`,
       source: i.feed, url: i.link, platforms: platforms.length ? platforms : ['Netflix', 'Prime Video', 'Disney+'], isNew: idx < 3,
     };
   });

@@ -94,7 +94,7 @@ for (const mod of modules) {
 const newsItems = Object.fromEntries(modules.map((m) => [m, picked[m].map((n, i) => A.newsToItem(n, m, i, now))]));
 const worldPicked = A.pickNews(rawByModule.mundo || [], { ...common, max: 3 });
 const worldItems = worldPicked.map((n, i) => A.newsToItem({ ...n, subcat: 'Mundo' }, 'economia', i, now, 'mundo'));
-const ottNews = A.ottItems(rawByModule.ott_ip || [], { max: 8, now, maxAgeDays: 14 });
+const ottNews = A.ottItems(rawByModule.ott_ip || [], { max: 12, now, maxAgeDays: 14 });
 
 // ------------------------------------------------------------- 3. FICHAS Y VISTAS
 const posItems = A.portfolioItems(M, config.rules, { now, macro });
@@ -146,6 +146,7 @@ step('NEXO_HOLDING_TARGETS', (h) => replaceConst(h, 'NEXO_HOLDING_TARGETS', Obje
 const liveFeedNames = new Set(['El País España', 'Cinco Días', 'Cointelegraph', 'Xataka', "Tom's Hardware", 'Creative Bloq', 'Vandal', 'Eurogamer']);
 const liveFeeds = modules.flatMap((mod) => (config.news.feeds[mod] || []).filter((f) => liveFeedNames.has(f.name)).map((f) => ({ module: mod, ...f })));
 step('NEXO_LIVE_FEEDS', (h) => replaceConst(h, 'NEXO_LIVE_FEEDS', liveFeeds));
+step('NEXO_OTT_FEEDS', (h) => replaceConst(h, 'NEXO_OTT_FEEDS', config.news.feeds.ott_ip || []));
 step('NEXO_ASSET_KEYWORDS', (h) => replaceConst(h, 'NEXO_ASSET_KEYWORDS', config.news.assetKeywords || {}));
 step('BUILD_ID', (h) => patch(h, `const DEFAULT_FX_RATE = ${JSON.stringify(fx.price)};`, `const DEFAULT_FX_RATE = ${JSON.stringify(fx.price)};\n    const BUILD_ID = '${BUILD}';`));
 for (const k of ['feed', 'ott_news', 'svod_threats', 'archived_world']) step(`storage ${k}`, (h) => patch(h, `'nexo_2026_${k}_v10'`, `'nexo_2026_${k}_v${BUILD}'`));
@@ -212,7 +213,7 @@ step('pie de página', (h) => patch(h, '</main>', `</main>
 // ------------------------------------------------------------- 5. QA
 const errors = [];
 try { const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]; if (!scripts.length) errors.push('sin <script> inline'); scripts.forEach((s) => new vm.Script(s[1])); } catch (e) { errors.push(`JS inválido: ${e.message}`); }
-for (const stale of ['1,0985', '4,18%', 'Mar, 1 dic 2026', '_v10\'']) {
+for (const stale of ['1,0985', '4,18% (-4 pb)', 'Mar, 1 dic 2026', '_v10\'']) {
   const allowed = stale === '_v10\'' ? html.split(stale).length - 1 <= 3 : !html.includes(stale);
   if (!allowed) errors.push(`Residuo de plantilla: ${stale}`);
 }
