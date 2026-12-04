@@ -1,0 +1,38 @@
+name: NEXO diario
+on:
+  schedule:
+    - cron: '30 5 * * *'      # ~06:30-07:30 hora de España
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: nexo-diario
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: data/last_good.json
+          key: nexo-lastgood-${{ github.run_id }}
+          restore-keys: nexo-lastgood-
+      - name: Config privada (secreto)
+        run: printf '%s' "$NEXO_CONFIG_B64" | base64 -d > config.json
+        env:
+          NEXO_CONFIG_B64: ${{ secrets.NEXO_CONFIG_B64 }}
+      - run: npm run daily
+        env:
+          NEXO_PASSWORD: ${{ secrets.NEXO_PASSWORD }}
+      - run: npm test
+      - name: Publicar (solo HTML cifrado)
+        run: |
+          git config user.name "nexo-bot"
+          git config user.email "nexo-bot@users.noreply.github.com"
+          git add docs/index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "NEXO $(date -u +%F)"
+            git push || (git pull --rebase && git push)
+          fi
