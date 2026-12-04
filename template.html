@@ -643,8 +643,8 @@
       </div>
       <div class="flex flex-wrap items-center gap-1.5">
         <span id="step-pill-1" class="live-step-pill">1. Clima Valencia</span>
-        <span id="step-pill-2" class="live-step-pill">2. Fuentes Públicas</span>
-        <span id="step-pill-3" class="live-step-pill">3. Sincronización</span>
+        <span id="step-pill-2" class="live-step-pill">2. Cripto, FX y Veredictos</span>
+        <span id="step-pill-3" class="live-step-pill">3. Noticias y Sincro</span>
       </div>
     </div>
 
@@ -887,6 +887,8 @@
     const INDUSTRY_RSS_PROXY = 'https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Ftorrentfreak.com%2Ffeed%2F';
 
     const DEFAULT_FX_RATE = 1.0985;
+    const NEXO_RULES = { maxSingleAssetWeightPct: 30, maxCryptoClassWeightPct: 50, minorPositionWeightPct: 2, targetTolerancePct: 3, deepLossPct: -15, bigMove24hPct: 4, bigMove7dPct: 10, fxWarnEurUsd: 1.14, rotationSimulationPct: 20 };
+    const NEXO_HOLDING_TARGETS = {};
     const SVOD_PLATFORMS = ['Netflix', 'Prime Video', 'Disney+', 'Max', 'DAZN'];
 
     /* =========================================================================
@@ -1576,12 +1578,19 @@
           if (parsedF && Array.isArray(parsedF.items) && parsedF.items.length > 0) {
             appState.items = parsedF.items;
             appState.lastRefreshTime = parsedF.lastRefreshTime || '11:25';
-            appState.newItemsCount = parsedF.items.filter((i) => i.isNew).length;
+            syncNewItemsCount();
             return;
           }
         }
       } catch (e) {}
       appState.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      syncNewItemsCount();
+    }
+
+    function syncNewItemsCount() {
+      appState.newItemsCount =
+        appState.items.filter((i) => i.isNew).length +
+        appState.ottNews.filter((n) => n.isNew).length;
     }
 
     function persistPortfolio() { safeStorage.setItem(STORAGE_PORTFOLIO_KEY, JSON.stringify({ fxRate: appState.fxRate, portfolio: appState.portfolio })); }
@@ -1809,6 +1818,233 @@
       }
     }
 
+    const LIVE_COINGECKO_MAP = {
+      ETH: { cg: 'ethereum', vs: 'eur' },
+      BTC: { cg: 'bitcoin', vs: 'eur' },
+      LTC: { cg: 'litecoin', vs: 'usd' },
+      TRB: { cg: 'tellor', vs: 'usd' },
+      DOT: { cg: 'polkadot', vs: 'usd' }
+    };
+
+    async function fetchLiveMarketsInBrowser() {
+      let cryptoOk = false, fxOk = false;
+      const cgUrl = 'https://api.coingecko.com/api/v3/simple/price?ids=ethereum,bitcoin,litecoin,tellor,polkadot,binancecoin,solana&vs_currencies=eur,usd&include_24hr_change=true';
+      const fxUrl = 'https://api.frankfurter.app/latest?from=EUR&to=USD';
+
+      const [cgRes, fxRes] = await Promise.allSettled([
+        fetchWithTimeout(cgUrl, {}, 6500).then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))),
+        fetchWithTimeout(fxUrl, {}, 6500).then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+      ]);
+
+      if (cgRes.status === 'fulfilled' && cgRes.value) {
+        const d = cgRes.value;
+        appState.portfolio.forEach((h) => {
+          const map = LIVE_COINGECKO_MAP[h.id];
+          if (!map || !d[map.cg]) return;
+          const p = d[map.cg][map.vs];
+          const chg = d[map.cg][map.vs + '_24h_change'];
+          if (typeof p === 'number' && p > 0) {
+            h.currentPrice = p;
+            if (typeof chg === 'number' && isFinite(chg)) h.change24h = Number(chg.toFixed(2));
+            if (Array.isArray(h.spark) && h.spark.length > 0) h.spark[h.spark.length - 1] = p;
+            cryptoOk = true;
+          }
+        });
+        if (d.binancecoin && typeof d.binancecoin.usd === 'number') {
+          appState.cryptoWatch.BNB = { priceUsd: d.binancecoin.usd, change24h: Number((d.binancecoin.usd_24h_change || 0).toFixed(2)) };
+        }
+        if (d.solana && typeof d.solana.usd === 'number') {
+          appState.cryptoWatch.SOL = { priceUsd: d.solana.usd, change24h: Number((d.solana.usd_24h_change || 0).toFixed(2)) };
+        }
+      }
+
+      if (fxRes.status === 'fulfilled' && fxRes.value && fxRes.value.rates && typeof fxRes.value.rates.USD === 'number') {
+        const nextFx = fxRes.value.rates.USD;
+        if (nextFx > 0.5 && nextFx < 2) {
+          appState.fxRate = nextFx;
+          if (MARKET_BENCHMARKS.fx) {
+            MARKET_BENCHMARKS.fx.price = nextFx;
+            if (Array.isArray(MARKET_BENCHMARKS.fx.spark) && MARKET_BENCHMARKS.fx.spark.length > 0) {
+              MARKET_BENCHMARKS.fx.spark[MARKET_BENCHMARKS.fx.spark.length - 1] = nextFx;
+            }
+          }
+          fxOk = true;
+        }
+      }
+
+      if (cryptoOk || fxOk) persistPortfolio();
+      return { cryptoOk, fxOk };
+    }
+
+    function recomputePortfolioVerdicts() {
+      const m = computePortfolioMetrics();
+      const rules = (typeof NEXO_RULES === 'object' && NEXO_RULES) ? NEXO_RULES : { maxSingleAssetWeightPct: 30, maxCryptoClassWeightPct: 50, minorPositionWeightPct: 2, targetTolerancePct: 3, deepLossPct: -15, bigMove24hPct: 4, bigMove7dPct: 10, fxWarnEurUsd: 1.14, rotationSimulationPct: 20 };
+      const targets = (typeof NEXO_HOLDING_TARGETS === 'object' && NEXO_HOLDING_TARGETS) ? NEXO_HOLDING_TARGETS : {};
+      const signedEs = (n, d = 1) => (n >= 0 ? '+' : '−') + fmt(Math.abs(n), d);
+      const trend7dOf = (h) => { const s = h.spark || []; return (s.length >= 2 && s[0]) ? ((s[s.length - 1] / s[0]) - 1) * 100 : 0; };
+      const catLabel = { cripto: 'Cripto', renta_variable: 'Renta Variable', renta_fija: 'Renta Fija' };
+      const catPct = {
+        cripto: m.totalEur > 0 ? (m.catTotals.cripto / m.totalEur) * 100 : 0,
+        renta_variable: m.totalEur > 0 ? (m.catTotals.renta_variable / m.totalEur) * 100 : 0,
+        renta_fija: m.totalEur > 0 ? (m.catTotals.renta_fija / m.totalEur) * 100 : 0
+      };
+      const usdValue = m.items.filter((x) => x.currency === 'USD').reduce((a, b) => a + b.eurValue, 0);
+      const usdPct = m.totalEur > 0 ? (usdValue / m.totalEur) * 100 : 0;
+      const biggestCrypto = [...m.items].filter((x) => x.category === 'cripto').sort((a, b) => b.eurValue - a.eurValue)[0];
+      const nowStamp = `${getMadridDateLabel()} · ${getMadridHHMM()} CET`;
+      const daysLeft = Math.max(0, Math.round((new Date(new Date().getFullYear(), 11, 31) - new Date()) / 864e5));
+
+      m.items.forEach((h) => {
+        const card = appState.items.find((it) => it.id === `pos-${h.id}`);
+        if (!card) return;
+        const w = h.weightPct, cur = h.currency === 'USD' ? '$' : '€', dec = h.currentPrice < 10 ? 4 : 2;
+        const t7 = trend7dOf(h), rot = rules.rotationSimulationPct, w2 = w * (1 - rot / 100);
+        const targetW = targets[h.id] ?? null;
+        let stance, tone, invalidation, implication;
+        const why = [];
+
+        if (targetW !== null && w - targetW > rules.targetTolerancePct) {
+          stance = `REDUCIR HACIA OBJETIVO ${fmt(targetW, 0)}%`; tone = 'amber';
+          why.push(`Peso ${fmt(w, 2)}% frente a tu objetivo de ${fmt(targetW, 0)}% (tolerancia ±${fmt(rules.targetTolerancePct, 0)} pp).`);
+          invalidation = `Pierde vigencia cuando el peso vuelva a ${fmt(targetW, 0)}% ±${fmt(rules.targetTolerancePct, 0)} pp.`;
+          implication = `Mover ${fmt(rot, 0)}% de la posición (${fmt(h.eurValue * rot / 100, 2)} €) llevaría el peso de ${fmt(w, 2)}% a ${fmt(w2, 2)}%.`;
+        } else if (targetW !== null && targetW - w > rules.targetTolerancePct) {
+          stance = `AUMENTAR HACIA OBJETIVO ${fmt(targetW, 0)}%`; tone = 'emerald';
+          why.push(`Peso ${fmt(w, 2)}% por debajo de tu objetivo de ${fmt(targetW, 0)}% (tolerancia ±${fmt(rules.targetTolerancePct, 0)} pp).`);
+          invalidation = `Pierde vigencia cuando el peso vuelva a ${fmt(targetW, 0)}% ±${fmt(rules.targetTolerancePct, 0)} pp.`;
+          implication = `Faltan aproximadamente ${fmt(((targetW - w) / 100) * m.totalEur, 2)} € para alcanzar el peso objetivo.`;
+        } else if (w > rules.maxSingleAssetWeightPct) {
+          stance = 'REDUCIR PESO · CONCENTRACIÓN'; tone = 'amber';
+          why.push(`Peso ${fmt(w, 2)}% supera el máximo por activo configurado (${fmt(rules.maxSingleAssetWeightPct, 0)}%).`);
+          invalidation = `Pierde vigencia si el peso baja de ${fmt(rules.maxSingleAssetWeightPct, 0)}% (hoy ${fmt(w, 2)}%).`;
+          implication = `Simulación: mover ${fmt(rot, 0)}% de la posición (${fmt(h.eurValue * rot / 100, 2)} €) lleva el peso de ${fmt(w, 2)}% a ${fmt(w2, 2)}%. Decisión y fiscalidad: tuyas.`;
+        } else if (h.category === 'cripto' && catPct.cripto > rules.maxCryptoClassWeightPct && biggestCrypto && biggestCrypto.id === h.id) {
+          stance = 'REDUCIR PESO · CLASE CRIPTO'; tone = 'amber';
+          why.push(`La clase cripto pesa ${fmt(catPct.cripto, 2)}% (máximo configurado ${fmt(rules.maxCryptoClassWeightPct, 0)}%) y esta es su mayor posición.`);
+          invalidation = `Pierde vigencia si la clase cripto baja de ${fmt(rules.maxCryptoClassWeightPct, 0)}%.`;
+          implication = `Simulación: mover ${fmt(rot, 0)}% de la posición (${fmt(h.eurValue * rot / 100, 2)} €) lleva su peso de ${fmt(w, 2)}% a ${fmt(w2, 2)}%.`;
+        } else if (h.category === 'cripto' && w < rules.minorPositionWeightPct) {
+          stance = 'MANTENER · POSICIÓN RESIDUAL'; tone = 'sky';
+          why.push(`Peso ${fmt(w, 2)}% (< ${fmt(rules.minorPositionWeightPct, 0)}%): posición pequeña; su efecto sobre la cartera es limitado.`);
+          invalidation = `Revisar si su peso supera ${fmt(rules.minorPositionWeightPct, 0)}% o se mueve más de ${fmt(rules.bigMove7dPct, 0)}% en 7 días.`;
+          implication = 'Sin acción mecánica. Puedes valorar consolidar residuales por simplicidad (decisión personal).';
+        } else if (h.pnlPct !== null && h.pnlPct <= rules.deepLossPct) {
+          stance = 'MANTENER · REVISAR TESIS'; tone = 'amber';
+          why.push(`Pérdida latente ${signedEs(h.pnlPct, 2)}% frente a tu entrada (umbral de revisión ${fmt(rules.deepLossPct, 0)}%).`);
+          invalidation = `Se reevalúa si cierra por debajo de ${fmt(h.currentPrice * 0.9, 2)} ${cur} (−10% desde hoy) o si recupera tu precio de entrada (${fmt(h.entryPrice, 2)} ${cur}).`;
+          implication = 'Las reglas no indican venta ni compra; marcan que conviene revisar la tesis de inversión.';
+        } else {
+          stance = 'MANTENER'; tone = 'emerald';
+          why.push(`Peso ${fmt(w, 2)}% dentro de los límites configurados.`);
+          invalidation = h.entryPrice && !h.isBond
+            ? `Se reevalúa si cierra por debajo de ${fmt(h.currentPrice * 0.9, 2)} ${cur} (−10% desde hoy) o si su peso supera ${fmt(rules.maxSingleAssetWeightPct, 0)}%.`
+            : `Se reevalúa si su peso supera ${fmt(rules.maxSingleAssetWeightPct, 0)}% o se mueve más de ${fmt(rules.bigMove7dPct, 0)}% en 7 días.`;
+          implication = 'Sin acción mecánica indicada por las reglas.';
+        }
+
+        if (h.isBond) why.push(`Valor nominal (sin cotización en vivo); cupón ${fmt(h.couponPct, 1)}% en USD, expuesto a EUR/USD ${fmt(m.fx, 4)}.`);
+        else why.push(`Precio ${fmt(h.currentPrice, dec)} ${cur}: ${signedEs(h.change24h || 0, 2)}% en 24 h y ${signedEs(t7, 1)}% en 7 días.`);
+        if (h.pnlPct !== null) why.push(`P/L frente a entrada ${signedEs(h.pnlPct, 1)}%${h.breakEvenPct > 0 ? ` (necesita +${fmt(h.breakEvenPct, 1)}% para equilibrio)` : ''}.`);
+        else if (!h.isBond) why.push('Sin precio de entrada: no se calcula ganancia/pérdida ni break-even.');
+        if (Math.abs(h.change24h || 0) >= rules.bigMove24hPct) why.push(`Movimiento diario fuera de lo habitual (≥ ${fmt(rules.bigMove24hPct, 0)}%).`);
+        if (Math.abs(t7) >= rules.bigMove7dPct) why.push(`Variación semanal ≥ ${fmt(rules.bigMove7dPct, 0)}%.`);
+        if (h.category === 'renta_variable' && daysLeft <= 45) {
+          implication += ` Quedan ${daysLeft} días para el cierre fiscal: si realizas minusvalías en valores cotizados, revisa la regla de los 2 meses.`;
+        }
+
+        const isLive = !h.isBond;
+        const inputs = [isLive, isLive && h.change24h != null, isLive && (h.spark || []).length >= 5, h.entryPrice != null, true];
+        const pctConf = Math.round((inputs.filter(Boolean).length / inputs.length) * 100);
+
+        card.dateLabel = nowStamp;
+        card.title = `${h.name}: ${stance.toLowerCase().replace(/^./, (c) => c.toUpperCase())} · peso ${fmt(w, 2)}% de la cartera`;
+        card.factSummary = h.isBond
+          ? `Valor nominal ${fmt(h.nativeValue, 2)} $ (${fmt(h.eurValue, 2)} €), ${fmt(w, 2)}% de la cartera. Cupón ${fmt(h.couponPct, 1)}% anual.`
+          : `Valor ${fmt(h.eurValue, 2)} € (${fmt(w, 2)}% de la cartera) a ${fmt(h.currentPrice, dec)} ${cur}: ${signedEs(h.change24h || 0, 2)}% en 24 h, ${signedEs(t7, 1)}% en 7 días.`;
+        card.verdict = {
+          stance, tone,
+          confidence: pctConf >= 80 ? 'ALTO' : pctConf >= 60 ? 'MEDIO' : 'BAJO',
+          confidencePct: pctConf,
+          rationale: why.join(' ') + ' (Confianza = completitud de datos de entrada, no probabilidad de acierto.)',
+          invalidation
+        };
+        card.implication = implication;
+        card.evidenceMetrics = [
+          `Cantidad: ${h.qty} · Valor: ${fmt(h.eurValue, 2)} € · Peso: ${fmt(w, 2)}%`,
+          `Precio actual: ${fmt(h.currentPrice, dec)} ${cur} · 24 h: ${signedEs(h.change24h || 0, 2)}% · 7 d: ${signedEs(t7, 1)}%`,
+          h.pnlPct !== null ? `P/L vs entrada: ${signedEs(h.pnlPct, 1)}% · Break-even: ${h.breakEvenPct > 0 ? '+' + fmt(h.breakEvenPct, 1) + '%' : 'superado'}` : 'P/L: sin precio de entrada'
+        ];
+      });
+
+      const resumen = appState.items.find((it) => it.id === 'pf-resumen');
+      if (resumen && m.items.length > 0) {
+        const sorted = [...m.items].sort((a, b) => b.weightPct - a.weightPct);
+        const top = sorted[0];
+        const conc = m.items.filter((h) => h.weightPct > rules.maxSingleAssetWeightPct);
+        const cOver = catPct.cripto > rules.maxCryptoClassWeightPct;
+        const flagged = conc.length || cOver;
+        resumen.dateLabel = nowStamp;
+        resumen.title = `Cartera total ${fmt(m.totalEur, 2)} € (${signedEs(m.totalDailyPct, 2)}% en 24 h): cripto ${fmt(catPct.cripto, 2)}% · renta variable ${fmt(catPct.renta_variable, 2)}% · renta fija ${fmt(catPct.renta_fija, 2)}%`;
+        resumen.factSummary = `Exposición USD ${fmt(usdPct, 2)}% del total. Mayor posición: ${top.ticker} (${fmt(top.weightPct, 2)}%).`;
+        resumen.verdict = {
+          stance: flagged ? 'REVISAR CONCENTRACIÓN' : 'SIN ALERTAS DE CONCENTRACIÓN',
+          tone: flagged ? 'amber' : 'emerald',
+          confidence: 'ALTO', confidencePct: 100,
+          rationale: flagged
+            ? `${conc.map((h) => `${h.ticker} ${fmt(h.weightPct, 2)}% (> ${fmt(rules.maxSingleAssetWeightPct, 0)}%)`).join(', ')}${cOver ? `${conc.length ? ' · ' : ''}clase cripto ${fmt(catPct.cripto, 2)}% (> ${fmt(rules.maxCryptoClassWeightPct, 0)}%)` : ''}.`
+            : 'Ningún activo ni clase supera los máximos configurados.',
+          invalidation: `Umbrales en config.json: ${fmt(rules.maxSingleAssetWeightPct, 0)}% por activo, ${fmt(rules.maxCryptoClassWeightPct, 0)}% clase cripto.`
+        };
+        resumen.evidenceMetrics = Object.keys(catPct).map((k) => `${catLabel[k]}: ${fmt(catPct[k], 2)}% (${fmt(m.catTotals[k], 2)} €)`);
+      }
+
+      if (Array.isArray(DOMINO_ASSETS)) {
+        const wOf = (id) => (id === 'BONDS' ? (m.byId.AMZN_BOND?.weightPct || 0) + (m.byId.NEE_BOND?.weightPct || 0) : m.byId[id]?.weightPct || 0);
+        DOMINO_ASSETS.forEach((a) => {
+          const tail = a.sub.split(' · ').slice(1).join(' · ');
+          const w = a.id === 'ETH' ? wOf('ETH') + wOf('BTC') : wOf(a.id);
+          a.sub = `${fmt(w, 1)}% cartera${tail ? ' · ' + tail : ''}`;
+        });
+      }
+
+      if (Array.isArray(OPPORTUNITIES) && m.items.length > 0) {
+        const nextOpp = [];
+        const sorted = [...m.items].sort((a, b) => b.weightPct - a.weightPct);
+        const top = sorted[0], rot = rules.rotationSimulationPct;
+        if (top.weightPct > rules.maxSingleAssetWeightPct) {
+          nextOpp.push({
+            id: 'opp-conc', name: `Reducir concentración en ${top.ticker}`, type: 'Gestión de riesgo (regla)',
+            improvementPct: `${fmt(top.weightPct, 2)}% → ${fmt(top.weightPct * (1 - rot / 100), 2)}%`,
+            overlap: `Clase ${catLabel[top.category]}: ${fmt(catPct[top.category], 2)}%`, overlapTone: 'amber',
+            catalyst: `${top.ticker} pesa ${fmt(top.weightPct, 2)}% (máximo configurado ${fmt(rules.maxSingleAssetWeightPct, 0)}%). Mover ${fmt(rot, 0)}% equivale a ${fmt(top.eurValue * rot / 100, 2)} €.`,
+            invalidation: `No aplica si el peso baja de ${fmt(rules.maxSingleAssetWeightPct, 0)}%.`, confidence: 'ALTO'
+          });
+        }
+        const minors = m.items.filter((h) => h.category === 'cripto' && h.weightPct < rules.minorPositionWeightPct);
+        if (minors.length >= 2) {
+          const v = minors.reduce((a, b) => a + b.eurValue, 0);
+          nextOpp.push({
+            id: 'opp-minors', name: `Consolidar residuales: ${minors.map((x) => x.ticker).join(' + ')}`, type: 'Limpieza de cartera (regla)',
+            improvementPct: `${minors.length} posiciones → 0`, overlap: 'Reduce dispersión', overlapTone: 'sky',
+            catalyst: `Suman ${fmt(v, 2)} € (${fmt(m.totalEur > 0 ? (v / m.totalEur) * 100 : 0, 2)}% de la cartera), cada una < ${fmt(rules.minorPositionWeightPct, 0)}%.`,
+            invalidation: 'No aplica si decides mantenerlas por convicción o por motivos fiscales.', confidence: 'MEDIO'
+          });
+        }
+        if (usdPct > 15) {
+          nextOpp.push({
+            id: 'opp-fx', name: 'Revisar exposición a USD', type: 'Riesgo de divisa (regla)',
+            improvementPct: `${fmt(usdPct, 2)}% en USD`, overlap: `EUR/USD ${fmt(m.fx, 4)}`, overlapTone: 'indigo',
+            catalyst: `Un euro 5% más fuerte restaría ≈ ${fmt(usdValue - usdValue / 1.05, 2)} € sobre ${fmt(usdValue, 2)} € en USD.`,
+            invalidation: `No aplica si la exposición USD baja de 15% o EUR/USD se mantiene por debajo de ${fmt(rules.fxWarnEurUsd, 2)}.`, confidence: 'MEDIO'
+          });
+        }
+        if (!nextOpp.length) {
+          nextOpp.push({ id: 'opp-none', name: 'Sin ideas de rebalanceo por reglas', type: 'Reglas', improvementPct: '—', overlap: '—', overlapTone: 'sky', catalyst: 'Ninguna regla de concentración, residuales o divisa se activa hoy.', invalidation: '—', confidence: 'ALTO' });
+        }
+        OPPORTUNITIES.splice(0, OPPORTUNITIES.length, ...nextOpp);
+      }
+    }
+
     async function triggerLiveNewsRefresh() {
       if (appState.isRefreshing) return;
       appState.isRefreshing = true;
@@ -1822,21 +2058,32 @@
       if (label) label.textContent = 'Actualizando...';
       if (banner) banner.classList.add('visible');
 
-      let weatherLive = false, ottAdded = 0;
+      // Limpiar etiquetas "NUEVO" previas: solo las noticias que entren en esta actualización llevarán "NUEVO"
+      appState.items.forEach((i) => { i.isNew = false; });
+      appState.ottNews.forEach((n) => { n.isNew = false; });
+
+      let weatherLive = false, markets = { cryptoOk: false, fxOk: false }, ottAdded = 0;
       try {
         setLiveStepUI(1, 'Paso 1/3 · Consultando clima real de Valencia (Open-Meteo)...');
         weatherLive = await fetchLocalWeather(false);
 
-        setLiveStepUI(2, 'Paso 2/3 · Consultando titulares públicos del sector OTT...');
-        ottAdded = await fetchOttRssFeed(true);
+        setLiveStepUI(2, 'Paso 2/3 · Actualizando cripto (CoinGecko), EUR/USD (BCE) y veredictos...');
+        markets = await fetchLiveMarketsInBrowser();
+        recomputePortfolioVerdicts();
 
-        setLiveStepUI(3, 'Paso 3/3 · Sincronizando marcas temporales y tablero...');
+        setLiveStepUI(3, 'Paso 3/3 · Consultando titulares nuevos del Módulo 5 (RSS)...');
+        ottAdded = await fetchOttRssFeed(true, true);
+
         appState.lastRefreshTime = getMadridHHMM();
-        appState.newItemsCount = ottAdded;
+        syncNewItemsCount();
         persistLiveFeed();
+        persistOttNews();
         renderAll();
       } catch (e) {
         appState.lastRefreshTime = getMadridHHMM();
+        syncNewItemsCount();
+        persistLiveFeed();
+        persistOttNews();
         renderAll();
       } finally {
         appState.isRefreshing = false;
@@ -1845,13 +2092,12 @@
         if (label) label.textContent = 'Actualizar';
         if (banner) banner.classList.remove('visible');
         updateLastRefreshDOM();
-        const wTxt = weatherLive ? `Valencia ${Math.round(appState.weather.temp)}°C` : 'Valencia respaldo 13°C';
-        showToast(
-          ottAdded > 0
-            ? `${wTxt} · +${ottAdded} titulares OTT/IP añadidos vía RSS.`
-            : `${wTxt} · Tablero sincronizado. Puedes usar "Copiar Prompt Diario" + "Importar JSON" en el Módulo 5.`,
-          ottAdded > 0 ? 'emerald' : 'sky'
-        );
+        const parts = [weatherLive ? `Valencia ${Math.round(appState.weather.temp)}°C` : 'Clima respaldo'];
+        if (markets.cryptoOk || markets.fxOk) {
+          parts.push(`${markets.cryptoOk && markets.fxOk ? 'Cripto + EUR/USD' : (markets.cryptoOk ? 'Cripto' : 'EUR/USD')} y veredictos al día`);
+        }
+        parts.push(ottAdded > 0 ? `+${ottAdded} nuevos en Módulo 5` : 'Sin titulares nuevos en Módulo 5');
+        showToast(parts.join(' · ') + ' (bolsa y RSS 1–4 se refrescan en el build diario).', (ottAdded > 0 || markets.cryptoOk || markets.fxOk) ? 'emerald' : 'sky');
       }
     }
 
@@ -2309,6 +2555,8 @@ Devuelve un array JSON válido compatible con el panel informativo NEXO con esta
         appState.ottNews = [...normalized, ...appState.ottNews];
       }
       persistOttNews();
+      syncNewItemsCount();
+      updateLastRefreshDOM();
       appState.ottImportOpen = false;
       renderNavTabs();
       renderActiveView();
@@ -2337,11 +2585,12 @@ Devuelve un array JSON válido compatible con el panel informativo NEXO con esta
       }
     }
 
-    async function fetchOttRssFeed(silent = false) {
+    async function fetchOttRssFeed(silent = false, alreadyCleared = false) {
       if (appState.ottRssLoading) return 0;
       appState.ottRssLoading = true;
       if (!silent) renderActiveView();
       try {
+        if (!alreadyCleared) appState.ottNews.forEach((n) => { n.isNew = false; });
         const res = await fetchWithTimeout(INDUSTRY_RSS_PROXY, {}, 6500);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
@@ -2369,20 +2618,21 @@ Devuelve un array JSON válido compatible con el panel informativo NEXO con esta
         });
 
         if (added.length > 0) {
-          appState.ottNews.forEach((n) => { n.isNew = false; });
           appState.ottNews = [...added, ...appState.ottNews];
-          persistOttNews();
         }
+        persistOttNews();
+        syncNewItemsCount();
         if (!silent) {
-          showToast(added.length > 0 ? `RSS actualizado: +${added.length} titulares añadidos.` : 'RSS consultado; no había titulares nuevos.', added.length > 0 ? 'emerald' : 'sky');
+          showToast(added.length > 0 ? `RSS actualizado: +${added.length} titulares nuevos.` : 'RSS consultado; sin titulares nuevos.', added.length > 0 ? 'emerald' : 'sky');
         }
         return added.length;
       } catch (err) {
+        if (!alreadyCleared) { persistOttNews(); syncNewItemsCount(); }
         if (!silent) showToast('El entorno restringe peticiones RSS externas. Usa "Copiar Prompt Diario" + "Importar JSON".', 'amber');
         return 0;
       } finally {
         appState.ottRssLoading = false;
-        if (!silent) { renderNavTabs(); renderActiveView(); }
+        if (!silent) { updateLastRefreshDOM(); renderNavTabs(); renderActiveView(); }
       }
     }
 
@@ -2663,18 +2913,22 @@ Devuelve un array JSON válido compatible con el panel informativo NEXO con esta
         if (!Number.isNaN(num) && num >= 0) holding[inp.dataset.field] = num;
       });
       persistPortfolio();
+      recomputePortfolioVerdicts();
+      persistLiveFeed();
       closePortfolioModal();
       renderAll();
-      showToast('Cartera guardada y recalculada.', 'emerald');
+      showToast('Cartera y veredictos recalculados.', 'emerald');
     }
 
     function resetPortfolioToDefaults() {
       appState.fxRate = DEFAULT_FX_RATE;
       appState.portfolio = JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO));
       persistPortfolio();
+      recomputePortfolioVerdicts();
+      persistLiveFeed();
       openPortfolioModal();
       renderAll();
-      showToast('Cartera restaurada.', 'sky');
+      showToast('Cartera y veredictos restaurados.', 'sky');
     }
 
     function buildMasterPrompt() {

@@ -14,7 +14,7 @@ const fxDefault = evalConst(html, 'DEFAULT_FX_RATE');
 let failures = 0, checks = 0;
 const ok = (cond, msg) => { checks++; if (!cond) { failures++; console.error('  ✖', msg); } else console.log('  ✔', msg); };
 
-async function boot({ preload = {} } = {}) {
+async function boot({ preload = {}, fetchImpl } = {}) {
   const errors = [];
   const vc = new VirtualConsole();
   vc.on('jsdomError', (e) => errors.push(e.message));
@@ -22,7 +22,7 @@ async function boot({ preload = {} } = {}) {
   const dom = new JSDOM(html, {
     url: 'https://nexo.local/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
     beforeParse(w) {
-      w.fetch = () => Promise.reject(new Error('sin red en test'));
+      w.fetch = fetchImpl || (() => Promise.reject(new Error('sin red en test')));
       for (const [k, v] of Object.entries(preload)) w.localStorage.setItem(k, JSON.stringify(v));
       w.document.execCommand = () => false;
     },
@@ -86,6 +86,56 @@ ok(eth.currentPrice === portfolio.find((h) => h.id === 'ETH').currentPrice, 'per
 ok(st.length === portfolio.length, 'añade posiciones nuevas que faltaban');
 ok(t2.w.eval('appState.fxRate') === fxDefault, 'actualiza el tipo de cambio');
 ok(t2.errors.length === 0, 'sin errores con datos persistidos antiguos');
+
+console.log('# Botón Actualizar: limpia etiquetas NUEVO y actualiza cripto/FX/veredictos');
+const mockJson = (obj) => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(obj) });
+let rssCall = 0;
+const t3 = await boot({
+  fetchImpl: (url) => {
+    const u = String(url);
+    if (u.includes('open-meteo')) return mockJson({ current: { temperature_2m: 15, apparent_temperature: 14, relative_humidity_2m: 70, weather_code: 1, wind_speed_10m: 8 } });
+    if (u.includes('coingecko')) return mockJson({
+      ethereum: { eur: 2000, eur_24h_change: 5.5, usd: 2200, usd_24h_change: 5.5 },
+      bitcoin: { eur: 50000, eur_24h_change: 1.2, usd: 55000, usd_24h_change: 1.2 },
+      litecoin: { usd: 45, usd_24h_change: 2.0 },
+      tellor: { usd: 15, usd_24h_change: 1.0 },
+      polkadot: { usd: 0.8, usd_24h_change: 0.5 },
+      binancecoin: { usd: 620, usd_24h_change: 1.1 },
+      solana: { usd: 190, usd_24h_change: 2.3 }
+    });
+    if (u.includes('frankfurter')) return mockJson({ rates: { USD: 1.1111 } });
+    if (u.includes('rss2json')) {
+      rssCall++;
+      if (rssCall === 1) return mockJson({ items: [{ title: 'Noticia recién llegada en actualización 1', pubDate: '2026-12-04', description: 'Resumen nuevo', link: 'https://torrentfreak.com/test-1/' }] });
+      return mockJson({ items: [{ title: 'Noticia recién llegada en actualización 1', pubDate: '2026-12-04', description: 'Resumen nuevo', link: 'https://torrentfreak.com/test-1/' }] });
+    }
+    return Promise.reject(new Error('URL no esperada: ' + u));
+  }
+});
+const hadNewBefore = t3.w.eval('appState.items.filter(i => i.isNew).length + appState.ottNews.filter(n => n.isNew).length');
+ok(hadNewBefore > 0, `arranca con etiquetas NUEVO (${hadNewBefore})`);
+await t3.w.triggerLiveNewsRefresh();
+const itemsNew1 = t3.w.eval('appState.items.filter(i => i.isNew).length');
+const ottNew1 = t3.w.eval('appState.ottNews.filter(n => n.isNew).map(n => n.title)');
+ok(itemsNew1 === 0, 'tras Actualizar, las noticias previas de módulos 1–4 pierden la etiqueta NUEVO');
+ok(ottNew1.length === 1 && ottNew1[0] === 'Noticia recién llegada en actualización 1', 'solo la noticia recién llegada en la actualización tiene NUEVO');
+ok(t3.w.eval('appState.newItemsCount') === 1, 'contador global de NUEVOS refleja solo la nueva entrada (1)');
+ok(t3.w.eval('appState.portfolio.find(h => h.id === "ETH").currentPrice') === 2000, 'Actualizar refresca precio cripto en vivo (ETH=2000)');
+ok(t3.w.eval('appState.fxRate') === 1.1111, 'Actualizar refresca EUR/USD en vivo (1.1111)');
+ok(t3.w.eval('appState.items.find(i => i.id === "pos-ETH").factSummary').includes('2000,00 €'), 'Actualizar recalcula ficha y veredicto de ETH en vivo');
+
+// Segunda actualización sin noticias nuevas -> 0 etiquetas NUEVO en toda la app
+await t3.w.triggerLiveNewsRefresh();
+ok(t3.w.eval('appState.ottNews.filter(n => n.isNew).length') === 0, 'en una segunda actualización sin novedades, desaparecen todas las etiquetas NUEVO');
+ok(t3.w.document.getElementById('new-items-badge').classList.contains('hidden'), 'la insignia +NUEVO se oculta cuando no entran noticias nuevas');
+
+// Editar cartera en el modal recalcula también los veredictos
+t3.w.openPortfolioModal();
+const ethQtyInp = t3.w.document.querySelector('#portfolio-editor-rows input[data-id="ETH"][data-field="qty"]');
+ethQtyInp.value = '0.05';
+t3.w.savePortfolioFromModal();
+ok(t3.w.eval('appState.items.find(i => i.id === "pos-ETH").verdict.stance') === 'MANTENER', 'al bajar ETH < 30% en Cartera, el veredicto pasa a MANTENER al instante');
+ok(t3.errors.length === 0, 'sin errores de JS durante actualización en vivo y recálculo');
 
 console.log(`\n${checks - failures}/${checks} comprobaciones OK`);
 process.exit(failures ? 1 : 0);

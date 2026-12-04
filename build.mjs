@@ -141,6 +141,8 @@ step('ACTIVE_WATCHLIST', (h) => replaceConst(h, 'ACTIVE_WATCHLIST', A.watchlist(
 step('ANOMALY_RADAR', (h) => replaceConst(h, 'ANOMALY_RADAR', A.anomalies(M, config.rules)));
 step('HARDWARE_CYCLES', (h) => replaceConst(h, 'HARDWARE_CYCLES', hardware));
 step('DEFAULT_FX_RATE', (h) => replaceConst(h, 'DEFAULT_FX_RATE', fx.price));
+step('NEXO_RULES', (h) => replaceConst(h, 'NEXO_RULES', config.rules));
+step('NEXO_HOLDING_TARGETS', (h) => replaceConst(h, 'NEXO_HOLDING_TARGETS', Object.fromEntries(config.holdings.filter((x) => x.targetWeightPct != null).map((x) => [x.id, x.targetWeightPct]))));
 step('BUILD_ID', (h) => patch(h, `const DEFAULT_FX_RATE = ${JSON.stringify(fx.price)};`, `const DEFAULT_FX_RATE = ${JSON.stringify(fx.price)};\n    const BUILD_ID = '${BUILD}';`));
 for (const k of ['feed', 'ott_news', 'svod_threats', 'archived_world']) step(`storage ${k}`, (h) => patch(h, `'nexo_2026_${k}_v10'`, `'nexo_2026_${k}_v${BUILD}'`));
 
@@ -222,6 +224,7 @@ report.qaErrors = errors;
 report.summary = { totalEur: M.total, items: ordered.length, ott: ottNews.length, perModule: Object.fromEntries(modules.map((m) => [m, newsItems[m].length])) };
 
 await fs.mkdir(P('dist'), { recursive: true });
+await fs.mkdir(P('data'), { recursive: true });
 await fs.writeFile(P('data', 'last_good.json'), JSON.stringify(newCache, null, 1));
 await fs.writeFile(P('dist', 'report.json'), JSON.stringify(report, null, 2));
 if (errors.length) { console.error('✖ QA falló:\n - ' + errors.join('\n - ')); process.exit(1); }
