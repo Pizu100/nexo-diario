@@ -105,9 +105,14 @@ const t3 = await boot({
     });
     if (u.includes('frankfurter')) return mockJson({ rates: { USD: 1.1111 } });
     if (u.includes('rss2json')) {
-      rssCall++;
-      if (rssCall === 1) return mockJson({ items: [{ title: 'Noticia recién llegada en actualización 1', pubDate: '2026-12-04', description: 'Resumen nuevo', link: 'https://torrentfreak.com/test-1/' }] });
-      return mockJson({ items: [{ title: 'Noticia recién llegada en actualización 1', pubDate: '2026-12-04', description: 'Resumen nuevo', link: 'https://torrentfreak.com/test-1/' }] });
+      if (u.includes('torrentfreak')) {
+        rssCall++;
+        return mockJson({ status: 'ok', items: [{ title: 'Noticia OTT recién llegada en actualización 1', pubDate: '2026-12-04 21:55:00', description: 'Resumen nuevo DAZN', link: 'https://torrentfreak.com/test-1/' }] });
+      }
+      if (u.includes('cincodias')) {
+        return mockJson({ status: 'ok', items: [{ title: 'Nvidia anuncia nuevo acuerdo de chips IA en Europa', pubDate: '2026-12-04 21:50:00', description: 'Demanda de semiconductores en aumento', link: 'https://cincodias.elpais.com/test-live-1.html' }] });
+      }
+      return mockJson({ status: 'ok', items: [] });
     }
     return Promise.reject(new Error('URL no esperada: ' + u));
   }
@@ -115,18 +120,19 @@ const t3 = await boot({
 const hadNewBefore = t3.w.eval('appState.items.filter(i => i.isNew).length + appState.ottNews.filter(n => n.isNew).length');
 ok(hadNewBefore > 0, `arranca con etiquetas NUEVO (${hadNewBefore})`);
 await t3.w.triggerLiveNewsRefresh();
-const itemsNew1 = t3.w.eval('appState.items.filter(i => i.isNew).length');
+const itemsNew1 = t3.w.eval('appState.items.filter(i => i.isNew).map(i => ({ title: i.title, assets: i.affectedAssets }))');
 const ottNew1 = t3.w.eval('appState.ottNews.filter(n => n.isNew).map(n => n.title)');
-ok(itemsNew1 === 0, 'tras Actualizar, las noticias previas de módulos 1–4 pierden la etiqueta NUEVO');
-ok(ottNew1.length === 1 && ottNew1[0] === 'Noticia recién llegada en actualización 1', 'solo la noticia recién llegada en la actualización tiene NUEVO');
-ok(t3.w.eval('appState.newItemsCount') === 1, 'contador global de NUEVOS refleja solo la nueva entrada (1)');
+ok(itemsNew1.length === 1 && itemsNew1[0].title === 'Nvidia anuncia nuevo acuerdo de chips IA en Europa', 'tras Actualizar, solo la noticia recién llegada de módulos 1–4 tiene NUEVO (las anteriores lo pierden)');
+ok(itemsNew1[0]?.assets?.includes('SMH'), 'noticia en vivo de Nvidia se enlaza automáticamente a Dominó → SMH');
+ok(ottNew1.length === 1 && ottNew1[0] === 'Noticia OTT recién llegada en actualización 1', 'solo la noticia recién llegada del Módulo 5 tiene NUEVO');
+ok(t3.w.eval('appState.newItemsCount') === 2, 'contador global de NUEVOS refleja exactamente las 2 nuevas entradas (1 módulo 1–4 + 1 OTT)');
 ok(t3.w.eval('appState.portfolio.find(h => h.id === "ETH").currentPrice') === 2000, 'Actualizar refresca precio cripto en vivo (ETH=2000)');
 ok(t3.w.eval('appState.fxRate') === 1.1111, 'Actualizar refresca EUR/USD en vivo (1.1111)');
 ok(t3.w.eval('appState.items.find(i => i.id === "pos-ETH").factSummary').includes('2000,00 €'), 'Actualizar recalcula ficha y veredicto de ETH en vivo');
 
 // Segunda actualización sin noticias nuevas -> 0 etiquetas NUEVO en toda la app
 await t3.w.triggerLiveNewsRefresh();
-ok(t3.w.eval('appState.ottNews.filter(n => n.isNew).length') === 0, 'en una segunda actualización sin novedades, desaparecen todas las etiquetas NUEVO');
+ok(t3.w.eval('appState.items.filter(i => i.isNew).length === 0 && appState.ottNews.filter(n => n.isNew).length === 0'), 'en una segunda actualización sin novedades, desaparecen todas las etiquetas NUEVO');
 ok(t3.w.document.getElementById('new-items-badge').classList.contains('hidden'), 'la insignia +NUEVO se oculta cuando no entran noticias nuevas');
 
 // Editar cartera en el modal recalcula también los veredictos

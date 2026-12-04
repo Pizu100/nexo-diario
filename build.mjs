@@ -143,6 +143,10 @@ step('HARDWARE_CYCLES', (h) => replaceConst(h, 'HARDWARE_CYCLES', hardware));
 step('DEFAULT_FX_RATE', (h) => replaceConst(h, 'DEFAULT_FX_RATE', fx.price));
 step('NEXO_RULES', (h) => replaceConst(h, 'NEXO_RULES', config.rules));
 step('NEXO_HOLDING_TARGETS', (h) => replaceConst(h, 'NEXO_HOLDING_TARGETS', Object.fromEntries(config.holdings.filter((x) => x.targetWeightPct != null).map((x) => [x.id, x.targetWeightPct]))));
+const liveFeedNames = new Set(['El País España', 'Cinco Días', 'Cointelegraph', 'Xataka', "Tom's Hardware", 'Creative Bloq', 'Vandal', 'Eurogamer']);
+const liveFeeds = modules.flatMap((mod) => (config.news.feeds[mod] || []).filter((f) => liveFeedNames.has(f.name)).map((f) => ({ module: mod, ...f })));
+step('NEXO_LIVE_FEEDS', (h) => replaceConst(h, 'NEXO_LIVE_FEEDS', liveFeeds));
+step('NEXO_ASSET_KEYWORDS', (h) => replaceConst(h, 'NEXO_ASSET_KEYWORDS', config.news.assetKeywords || {}));
 step('BUILD_ID', (h) => patch(h, `const DEFAULT_FX_RATE = ${JSON.stringify(fx.price)};`, `const DEFAULT_FX_RATE = ${JSON.stringify(fx.price)};\n    const BUILD_ID = '${BUILD}';`));
 for (const k of ['feed', 'ott_news', 'svod_threats', 'archived_world']) step(`storage ${k}`, (h) => patch(h, `'nexo_2026_${k}_v10'`, `'nexo_2026_${k}_v${BUILD}'`));
 

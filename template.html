@@ -889,6 +889,8 @@
     const DEFAULT_FX_RATE = 1.0985;
     const NEXO_RULES = { maxSingleAssetWeightPct: 30, maxCryptoClassWeightPct: 50, minorPositionWeightPct: 2, targetTolerancePct: 3, deepLossPct: -15, bigMove24hPct: 4, bigMove7dPct: 10, fxWarnEurUsd: 1.14, rotationSimulationPct: 20 };
     const NEXO_HOLDING_TARGETS = {};
+    const NEXO_LIVE_FEEDS = [];
+    const NEXO_ASSET_KEYWORDS = {};
     const SVOD_PLATFORMS = ['Netflix', 'Prime Video', 'Disney+', 'Max', 'DAZN'];
 
     /* =========================================================================
@@ -2045,6 +2047,132 @@
       }
     }
 
+    function normNewsKey(s) {
+      return String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+
+    function stripLiveHtml(s) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = String(s || '');
+      return (tmp.textContent || tmp.innerText || '').replace(/The post .* appeared first on .*$/i, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function parseRss2JsonDate(raw) {
+      if (!raw) return new Date();
+      const s = String(raw).trim();
+      if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(s)) return new Date(s.replace(' ', 'T') + 'Z');
+      const d = new Date(s);
+      return Number.isNaN(d.getTime()) ? new Date() : d;
+    }
+
+    function formatLiveDateLabel(d) {
+      const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+      try {
+        const f = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+        const p = Object.fromEntries(f.formatToParts(d).map((x) => [x.type, x.value]));
+        const hh = p.hour === '24' ? '00' : p.hour;
+        return `${Number(p.day)} ${months[Number(p.month) - 1]} ${p.year} · ${hh}:${p.minute} CET`;
+      } catch (e) { return `${getMadridDateLabel()} · ${getMadridHHMM()} CET`; }
+    }
+
+    function matchLiveAssets(text, mod) {
+      if (mod !== 'economia' && mod !== 'tecnologia') return [];
+      const kws = (typeof NEXO_ASSET_KEYWORDS === 'object' && NEXO_ASSET_KEYWORDS) ? NEXO_ASSET_KEYWORDS : {};
+      const out = [];
+      Object.keys(kws).forEach((asset) => {
+        const list = kws[asset] || [];
+        const hit = list.some((kw) => {
+          const clean = String(kw || '').trim().toLowerCase();
+          if (!clean) return false;
+          const isPrefix = clean.endsWith('*');
+          const body = (isPrefix ? clean.slice(0, -1) : clean).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          try { return new RegExp(`(?<![a-z0-9áéíóúñü])${body}${isPrefix ? '' : '(?![a-z0-9áéíóúñü])'}`, 'i').test(text); }
+          catch (e) { return false; }
+        });
+        if (hit) out.push(asset);
+      });
+      return out;
+    }
+
+    async function fetchLiveModuleNewsInBrowser() {
+      const feeds = Array.isArray(NEXO_LIVE_FEEDS) ? NEXO_LIVE_FEEDS : [];
+      if (feeds.length === 0) return 0;
+      const existingTitles = new Set(appState.items.map((i) => normNewsKey(i.title)));
+      const existingUrls = new Set();
+      appState.items.forEach((i) => (i.sources || []).forEach((s) => { if (s && s.uri) existingUrls.add(s.uri.trim()); }));
+
+      const nowMs = Date.now();
+      const maxAgeMs = 4 * 864e5;
+      const settled = await Promise.allSettled(feeds.map((f) => {
+        const proxyUrl = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(f.url);
+        return fetchWithTimeout(proxyUrl, {}, 6500)
+          .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+          .then((data) => ({ feed: f, items: (data && data.status === 'ok' && Array.isArray(data.items)) ? data.items : [] }));
+      }));
+
+      const addedByMod = { economia: [], tecnologia: [], diseno: [], videojuegos: [] };
+      settled.forEach((res) => {
+        if (res.status !== 'fulfilled') return;
+        const { feed, items } = res.value;
+        const inc = feed.include ? new RegExp(feed.include, 'i') : null;
+        items.forEach((entry, idx) => {
+          const title = stripLiveHtml(entry.title || '');
+          const link = String(entry.link || '').trim();
+          if (!title || !link) return;
+          if (inc && !inc.test(title)) return;
+          const tk = normNewsKey(title);
+          if (!tk || existingTitles.has(tk) || existingUrls.has(link)) return;
+          const pub = parseRss2JsonDate(entry.pubDate);
+          if (nowMs - pub.getTime() > maxAgeMs) return;
+
+          existingTitles.add(tk);
+          existingUrls.add(link);
+          const desc = stripLiveHtml(entry.description || entry.content || '');
+          const assets = matchLiveAssets(`${title} ${desc}`, feed.module);
+          const ago = Math.max(0, Math.round((nowMs - pub.getTime()) / 36e5));
+          const card = {
+            id: `${feed.module}-live-${nowMs}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+            module: feed.module,
+            subcat: feed.subcat || 'Actualidad',
+            top5: false,
+            scope: feed.scope || 'GLOBAL',
+            epistemicStatus: 'EARLY_SIGNAL',
+            sourcesCount: 1,
+            isNew: true,
+            dateLabel: formatLiveDateLabel(pub),
+            affectedAssets: assets,
+            title,
+            factSummary: desc ? (desc.length > 260 ? desc.slice(0, 257) + '…' : desc) : 'Sin resumen en el feed; abre la fuente para el detalle.',
+            factDetail: desc || title,
+            originalQuote: `"${title}" — ${feed.name}`,
+            evidenceMetrics: [
+              `Publicado: ${formatLiveDateLabel(pub)} (hace ~${ago} h)`,
+              `Fuente en vivo (RSS): ${feed.name}`,
+              assets.length ? `Coincidencia por palabras clave con tu cartera: ${assets.join(', ')}` : 'Sin coincidencia por palabras clave con tu cartera'
+            ],
+            arbitrageDiscard: 'Titular incorporado en vivo vía RSS desde el navegador. Consulta la fuente original para el detalle completo.',
+            implication: assets.length ? `Posible relación con ${assets.join(', ')}. Revisa la ficha de la posición en Economía & Cartera.` : 'Contexto informativo; no se detecta relación directa con tus posiciones.',
+            sources: [{ title: feed.name, uri: link }],
+            _pubMs: pub.getTime()
+          };
+          if (addedByMod[feed.module]) addedByMod[feed.module].push(card);
+        });
+      });
+
+      const allNew = [];
+      Object.keys(addedByMod).forEach((mod) => {
+        addedByMod[mod].sort((a, b) => b._pubMs - a._pubMs);
+        addedByMod[mod].slice(0, 4).forEach((c) => { delete c._pubMs; allNew.push(c); });
+      });
+
+      if (allNew.length > 0) {
+        const pinned = appState.items.filter((i) => i.id === 'pf-resumen' || i.id === 'macro-snapshot');
+        const rest = appState.items.filter((i) => i.id !== 'pf-resumen' && i.id !== 'macro-snapshot');
+        appState.items = [...pinned, ...allNew, ...rest];
+      }
+      return allNew.length;
+    }
+
     async function triggerLiveNewsRefresh() {
       if (appState.isRefreshing) return;
       appState.isRefreshing = true;
@@ -2062,7 +2190,7 @@
       appState.items.forEach((i) => { i.isNew = false; });
       appState.ottNews.forEach((n) => { n.isNew = false; });
 
-      let weatherLive = false, markets = { cryptoOk: false, fxOk: false }, ottAdded = 0;
+      let weatherLive = false, markets = { cryptoOk: false, fxOk: false }, modAdded = 0, ottAdded = 0;
       try {
         setLiveStepUI(1, 'Paso 1/3 · Consultando clima real de Valencia (Open-Meteo)...');
         weatherLive = await fetchLocalWeather(false);
@@ -2071,8 +2199,13 @@
         markets = await fetchLiveMarketsInBrowser();
         recomputePortfolioVerdicts();
 
-        setLiveStepUI(3, 'Paso 3/3 · Consultando titulares nuevos del Módulo 5 (RSS)...');
-        ottAdded = await fetchOttRssFeed(true, true);
+        setLiveStepUI(3, 'Paso 3/3 · Consultando noticias nuevas en los 5 módulos (RSS)...');
+        const [mRes, oRes] = await Promise.all([
+          fetchLiveModuleNewsInBrowser(),
+          fetchOttRssFeed(true, true)
+        ]);
+        modAdded = mRes;
+        ottAdded = oRes;
 
         appState.lastRefreshTime = getMadridHHMM();
         syncNewItemsCount();
@@ -2092,12 +2225,13 @@
         if (label) label.textContent = 'Actualizar';
         if (banner) banner.classList.remove('visible');
         updateLastRefreshDOM();
+        const totalNew = modAdded + ottAdded;
         const parts = [weatherLive ? `Valencia ${Math.round(appState.weather.temp)}°C` : 'Clima respaldo'];
         if (markets.cryptoOk || markets.fxOk) {
           parts.push(`${markets.cryptoOk && markets.fxOk ? 'Cripto + EUR/USD' : (markets.cryptoOk ? 'Cripto' : 'EUR/USD')} y veredictos al día`);
         }
-        parts.push(ottAdded > 0 ? `+${ottAdded} nuevos en Módulo 5` : 'Sin titulares nuevos en Módulo 5');
-        showToast(parts.join(' · ') + ' (bolsa y RSS 1–4 se refrescan en el build diario).', (ottAdded > 0 || markets.cryptoOk || markets.fxOk) ? 'emerald' : 'sky');
+        parts.push(totalNew > 0 ? `+${totalNew} noticias nuevas` : 'Sin noticias nuevas todavía en los feeds');
+        showToast(parts.join(' · ') + ' (bolsa SMH/ENR/CCJ se actualiza en el build diario).', (totalNew > 0 || markets.cryptoOk || markets.fxOk) ? 'emerald' : 'sky');
       }
     }
 
@@ -2597,22 +2731,33 @@ Devuelve un array JSON válido compatible con el panel informativo NEXO con esta
         const feedItems = data && Array.isArray(data.items) ? data.items : [];
         if (feedItems.length === 0) throw new Error('Feed vacío');
 
-        const existing = new Set(appState.ottNews.map((n) => n.title.toLowerCase().trim()));
+        const existing = new Set(appState.ottNews.map((n) => normNewsKey(n.title)));
+        const existingUrls = new Set(appState.ottNews.map((n) => String(n.url || '').trim()).filter(Boolean));
         const added = [];
-        feedItems.slice(0, 5).forEach((entry, idx) => {
-          const title = String(entry.title || '').trim();
-          if (!title || existing.has(title.toLowerCase())) return;
-          existing.add(title.toLowerCase());
-          const rawDesc = String(entry.description || '').replace(/<[^>]+>/g, '').trim();
+        feedItems.slice(0, 8).forEach((entry, idx) => {
+          const title = stripLiveHtml(entry.title || '');
+          const link = String(entry.link || '').trim();
+          const key = normNewsKey(title);
+          if (!title || !key || existing.has(key) || (link && existingUrls.has(link))) return;
+          existing.add(key);
+          if (link) existingUrls.add(link);
+          const rawDesc = stripLiveHtml(entry.description || '');
+          const hay = `${title} ${rawDesc}`.toLowerCase();
+          const platforms = [];
+          if (/netflix/.test(hay)) platforms.push('Netflix');
+          if (/prime video|amazon/.test(hay)) platforms.push('Prime Video');
+          if (/disney/.test(hay)) platforms.push('Disney+');
+          if (/\bhbo\b|\bwarner\b|\bmax\b/.test(hay)) platforms.push('Max');
+          if (/dazn|laliga|la liga|premier league|football|soccer|sport/.test(hay)) platforms.push('DAZN');
           added.push({
             id: `ott-rss-${Date.now()}-${idx}`,
             date: entry.pubDate ? String(entry.pubDate).slice(0, 10) : getMadridDateLabel(),
             title,
             service: 'Actualidad OTT / Propiedad Intelectual',
-            impact: rawDesc.length > 180 ? rawDesc.slice(0, 177) + '...' : (rawDesc || 'Cobertura reciente del sector streaming y derechos de autor.'),
+            impact: rawDesc.length > 200 ? rawDesc.slice(0, 197) + '…' : (rawDesc || 'Cobertura reciente del sector streaming y derechos de autor.'),
             source: 'TorrentFreak RSS',
-            url: entry.link || 'https://torrentfreak.com/',
-            platforms: ['Netflix', 'Prime Video', 'Disney+', 'Max'],
+            url: link || 'https://torrentfreak.com/',
+            platforms: platforms.length ? platforms : ['Netflix', 'Prime Video', 'Disney+'],
             isNew: true
           });
         });
