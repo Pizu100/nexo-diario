@@ -94,7 +94,7 @@ for (const mod of modules) {
 const newsItems = Object.fromEntries(modules.map((m) => [m, picked[m].map((n, i) => A.newsToItem(n, m, i, now))]));
 const worldPicked = A.pickNews(rawByModule.mundo || [], { ...common, max: 3 });
 const worldItems = worldPicked.map((n, i) => A.newsToItem({ ...n, subcat: 'Mundo' }, 'economia', i, now, 'mundo'));
-const ottNews = A.ottItems(rawByModule.ott_ip || [], { max: 12, now, maxAgeDays: 14 });
+const ottNews = A.ottItems(rawByModule.ott_ip || [], { max: 18, now, maxAgeDays: 14 });
 
 // ------------------------------------------------------------- 3. FICHAS Y VISTAS
 const posItems = A.portfolioItems(M, config.rules, { now, macro });

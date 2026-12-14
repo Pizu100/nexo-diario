@@ -105,12 +105,13 @@ const t3 = await boot({
     });
     if (u.includes('frankfurter')) return mockJson({ rates: { USD: 1.1111 } });
     if (u.includes('rss2json')) {
+      const freshPubDate = new Date(Date.now() - 600_000).toISOString().replace('T', ' ').slice(0, 19);
       if (u.includes('torrentfreak')) {
         rssCall++;
-        return mockJson({ status: 'ok', items: [{ title: 'Noticia OTT recién llegada en actualización 1', pubDate: '2026-12-04 21:55:00', description: 'Resumen nuevo DAZN', link: 'https://torrentfreak.com/test-1/' }] });
+        return mockJson({ status: 'ok', items: [{ title: 'Noticia OTT recién llegada en actualización 1', pubDate: freshPubDate, description: 'Resumen nuevo DAZN', link: 'https://torrentfreak.com/test-1/' }] });
       }
       if (u.includes('cincodias')) {
-        return mockJson({ status: 'ok', items: [{ title: 'Nvidia anuncia nuevo acuerdo de chips IA en Europa', pubDate: '2026-12-04 21:50:00', description: 'Demanda de semiconductores en aumento', link: 'https://cincodias.elpais.com/test-live-1.html' }] });
+        return mockJson({ status: 'ok', items: [{ title: 'Nvidia anuncia nuevo acuerdo de chips IA en Europa', pubDate: freshPubDate, description: 'Demanda de semiconductores en aumento', link: 'https://cincodias.elpais.com/test-live-1.html' }] });
       }
       return mockJson({ status: 'ok', items: [] });
     }
